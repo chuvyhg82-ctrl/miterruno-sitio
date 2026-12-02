@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi Terruño Pedidos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: una tienda de rancho que te atiende por WhatsApp
+   IDEA la etiqueta de la caja de Mi Terruño: fondo crema, logo, cuatro círculos de color
+   PICTURE tarjetas tipo menú con foto grande de cada producto y precio en etiqueta terracota
+   COLOUR crema de fondo, verde bosque dominante, terracota para precios, naranja sol y olivo de apoyo
+   TYPE Playfair Display para títulos y precios + Montserrat para texto
+   LAYOUT una columna de celular; banda verde, combos, extras, datos, preguntas y total fijo abajo */
+:root{color-scheme:light dark;
+  --bg:light-dark(#FEF7E4,#141c12);--card:light-dark(#FFFCF4,#1d2819);--ink:light-dark(#2b1d14,#f4ecda);
+  --soft:light-dark(#6b5a4c,#b9b09c);--line:light-dark(#eadcbd,#34422d);
+  --forest:light-dark(#294828,#3f6b3b);--forest-hi:light-dark(#1d361d,#2f552c);--olive:#6A7E39;
+  --terra:light-dark(#C14A2A,#d65f3d);--sun:#E6963F;--cafe:light-dark(#713829,#efb36d);--on:#FEF7E4;
+  --warn:light-dark(#a8620f,#e6a24f);--bad:light-dark(#b3372f,#ec7a6e);
+  --display:"Playfair Display",Georgia,serif;--body:"Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);overflow-x:clip}
+[hidden]{display:none !important}
+.wrap{max-width:600px;margin:0 auto;padding:0 16px}
+.top{background:var(--forest);color:var(--on)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:21px}
+.brand img{width:44px;height:44px;border-radius:50%;background:#FEF7E4;padding:2px}
+.tabs{display:flex;gap:6px}
+.tabs a{color:var(--on);text-decoration:none;font-weight:600;font-size:14px;padding:8px 12px;border-radius:999px;border:1px solid transparent;opacity:.8}
+.tabs a[aria-current=page]{border-color:rgba(254,247,228,.5);opacity:1}
+.hero{padding:6px 0 26px;display:flex;flex-direction:column;gap:10px}
+.flag{align-self:flex-start;background:var(--sun);color:#2b1d14;font-weight:700;font-size:13px;padding:5px 10px;border-radius:6px}
+.hero h1{font-family:var(--display);font-weight:800;font-size:clamp(32px,9vw,44px);line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.hero p{margin:0;font-size:15px;opacity:.92}
+.dots{display:flex;gap:7px}
+.dots i{width:13px;height:13px;border-radius:50%;border:1.5px solid rgba(254,247,228,.7)}
+.dots i:nth-child(1){background:#294828}.dots i:nth-child(2){background:#6A7E39}.dots i:nth-child(3){background:#C14A2A}.dots i:nth-child(4){background:#E6963F}
+main .wrap{display:flex;flex-direction:column;gap:18px;padding-top:18px;padding-bottom:110px}
+#combos{display:flex;flex-direction:column;gap:18px}
+.combo{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.pic{display:block;width:100%;aspect-ratio:16/8;background:#f4e3b8}
+.pic img{display:block;width:100%;height:100%;object-fit:cover}
+.combo .in{padding:16px 18px 18px;display:flex;flex-direction:column;gap:12px}
+.combo .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+h2{font-family:var(--display);font-weight:700;font-size:24px;line-height:1.1;margin:0;color:var(--cafe);text-wrap:balance}
+.tag{flex:none;font-family:var(--display);font-weight:800;font-size:28px;line-height:1;background:var(--terra);color:var(--on);padding:7px 11px 9px;border-radius:8px;transform:rotate(-2deg);white-space:nowrap}
+.combo ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px;font-weight:500}
+.combo li{padding-left:18px;position:relative}
+.combo li::before{content:"";position:absolute;left:0;top:.5em;width:9px;height:9px;border-radius:50%;background:var(--olive)}
+.combo .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.small{font-size:14px;color:var(--soft);margin:0}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 22px/1 var(--body);cursor:pointer}
+.step button.mas{background:var(--forest);color:var(--on);border-color:var(--forest)}
+.step output{min-width:2.2ch;text-align:center;font:800 24px/1 var(--display);font-variant-numeric:tabular-nums}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:14px}
+h3{font-size:15px;font-weight:700;margin:0;color:var(--cafe)}
+.extra{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 0;border-top:1px dashed var(--line)}
+.extra:first-of-type{border-top:0}
+.extra .thumb{width:64px;height:64px;border-radius:12px;overflow:hidden;background:#f4e3b8}
+.extra .thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.extra b{display:block;font-weight:600;font-size:15px}
+.extra .p{font-weight:700;color:var(--terra);white-space:nowrap}
+.extra .step{grid-column:2/4;justify-self:end;margin-top:-6px}
+label{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:14px}
+label small{font-weight:400;color:var(--soft)}
+input,select,textarea{font:16px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;width:100%}
+textarea{min-height:64px;resize:vertical}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:420px){.row2{grid-template-columns:minmax(0,1fr)}}
+.check{flex-direction:row;align-items:center;gap:10px;font-weight:500}
+.check input{width:22px;height:22px;flex:none;accent-color:var(--forest)}
+.lines{display:flex;flex-direction:column;gap:6px;font-size:15px}
+.line{display:flex;justify-content:space-between;gap:12px}
+.line span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.sum{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--line);padding-top:10px;font-weight:700}
+.sum b{font:800 30px/1 var(--display);color:var(--terra);white-space:nowrap}
+.btn{display:block;text-align:center;text-decoration:none;font:700 17px var(--body);border:0;border-radius:12px;padding:15px 16px;cursor:pointer;background:var(--forest);color:var(--on)}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line);font-size:15px;padding:11px 14px}
+.btn.mini{font-size:14px;padding:8px 12px;border-radius:9px}
+.err{color:var(--bad);font-weight:600;font-size:14px;margin:0}
+.foot-note{color:var(--soft);font-size:14px;text-align:center;margin:0}
+.faq details{border-top:1px dashed var(--line);padding:12px 0}
+.faq details:first-of-type{border-top:0;padding-top:0}
+.faq summary{cursor:pointer;font-weight:600;list-style-position:outside;margin-left:18px}
+.faq details p{margin:8px 0 0;color:var(--soft);font-size:15px}
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--forest-hi);color:var(--on);z-index:5}
+.dock .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.dock b{font:800 24px/1 var(--display);white-space:nowrap}
+.dock span{font-size:13px;opacity:.85;display:block}
+.dock a{background:var(--sun);color:#2b1d14;text-decoration:none;font-weight:700;padding:11px 14px;border-radius:10px;white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px}
+.kpi{background:var(--bg);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.kpi span{font-size:13px;color:var(--soft);font-weight:600}
+.kpi b{font-size:22px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.week{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.week strong{font-size:15px;text-align:center}
+.meter{height:10px;border-radius:999px;background:var(--bg);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:999px;background:var(--olive)}
+.meter i.full{background:var(--forest)}
+.order{border:1px solid var(--line);border-left:6px solid var(--soft);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.order[data-e="Pagado"]{border-left-color:var(--sun)}
+.order[data-e="En ruta"]{border-left-color:var(--olive)}
+.order[data-e="Entregado"]{border-left-color:var(--forest)}
+.order[data-e="Cancelado"]{border-left-color:var(--bad);opacity:.65}
+.order .h{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.order p{margin:0;font-size:14px;color:var(--soft);overflow-wrap:anywhere}
+.order .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.order select{width:auto;padding:7px 10px;font-size:14px;font-weight:600}
+.day{font-size:14px;color:var(--cafe);font-weight:700;margin:6px 0 0}
+.alert{border:1px solid var(--warn);border-radius:10px;padding:10px 12px;font-size:14px;margin:0}
+.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px}
+@media(prefers-reduced-motion:no-preference){.step button,.btn{transition:transform .12s}.step button:active,.btn:active{transform:scale(.96)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="bar">
+      <div class="brand"><img src="logo.png" alt="">Mi Terruño</div>
+    </div>
+    <div class="hero" id="hero">
+      <div class="flag">Primeros pedidos esta semana · unidades limitadas</div>
+      <h1>El sabor que extrañas, en tu puerta</h1>
+      <p>Directo del Campo Menonita de Cuauhtémoc, Chihuahua. Entrega en CDMX en menos de 2 horas.</p>
+      <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ VISTA CLIENTE ============ -->
+<main id="vista-pedido">
+  <div class="wrap">
+    <div id="combos"></div>
+    <p class="small">Fotos ilustrativas, ya servido. La salsa y los utensilios no se incluyen.</p>
+    <section class="panel" aria-labelledby="t-extras">
+      <h3 id="t-extras">Agrega a tu caja</h3>
+      <p class="small">Van en la misma caja de tu combo, sin envío extra. Sin combo, el envío cuesta $99.</p>
+      <div id="extras"></div>
+    </section>
+
+    <form class="panel" id="form-pedido" novalidate>
+      <h2>Tus datos de entrega</h2>
+      <p class="small">Pides como invitado, sin crear cuenta.</p>
+      <div class="row2">
+        <label for="c-nombre">Nombre<input id="c-nombre" autocomplete="name" required></label>
+        <label for="c-tel">Celular (WhatsApp)<input id="c-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="10 dígitos" required></label>
+      </div>
+      <div class="row2">
+        <label for="c-dia">Día de entrega <small>De martes a viernes</small><select id="c-dia"></select></label>
+        <label for="c-hora">Hora que te acomoda <small>Opcional</small><input id="c-hora" placeholder="Ej. después de las 4 pm"></label>
+      </div>
+      <div class="row2">
+        <label for="c-calle">Calle y número<input id="c-calle" autocomplete="address-line1" required></label>
+        <label for="c-int">Interior o depto. <small>Opcional</small><input id="c-int" autocomplete="address-line2"></label>
+      </div>
+      <div class="row2">
+        <label for="c-col">Colonia<input id="c-col" required></label>
+        <label for="c-cp">Código postal<input id="c-cp" inputmode="numeric" autocomplete="postal-code" maxlength="5" required></label>
+      </div>
+      <label for="c-alc">Alcaldía o municipio<select id="c-alc"></select></label>
+      <label for="c-ref">Referencias para el repartidor <small>Entre calles, color de fachada, caseta. Opcional</small><textarea id="c-ref"></textarea></label>
+      <div class="row2">
+        <label for="c-recibe">¿Quién recibe? <small>Si no eres tú. Opcional</small><input id="c-recibe"></label>
+        <label for="c-telrecibe">Celular de quien recibe <small>Opcional</small><input id="c-telrecibe" type="tel" inputmode="tel"></label>
+      </div>
+      <label for="c-pago">Forma de pago
+        <select id="c-pago"><option>Transferencia</option><option>Tarjeta de débito o crédito (liga de Mercado Pago)</option></select>
+      </label>
+      <label class="check" for="c-recordar"><input type="checkbox" id="c-recordar" checked>Recordar mis datos en este celular</label>
+      <h3>Tu pedido</h3>
+      <div class="lines" id="resumen"></div>
+      <div class="sum"><span>Total</span><b id="total">$0</b></div>
+      <p class="err" id="c-error" hidden></p>
+      <a class="btn" id="enviar" href="#" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a>
+      <button type="button" class="btn alt" id="copiar">Copiar pedido</button>
+      <p class="small">Se abre WhatsApp con tu pedido ya escrito. Ahí te confirmamos y te mandamos los datos de pago.</p>
+    </form>
+
+    <section class="panel faq" aria-labelledby="t-faq">
+      <h2 id="t-faq">Preguntas frecuentes</h2>
+      <div id="faq"></div>
+    </section>
+    <p class="foot-note">¿Dudas, comentarios o sugerencias? hola@miterruno.mx · miterruno.mx</p>
+  </div>
+  <div class="dock" id="dock" hidden>
+    <div class="wrap">
+      <div><b id="d-total">$0</b><span id="d-items"></span></div>
+      <a href="#form-pedido" id="d-ir">Llenar mis datos</a>
+    </div>
+  </div>
+</main>
+
+
+<script>
+{
+/* ---------- Configuración (archivo del proyecto, 1-dic-2026) ---------- */
+const WHATSAPP = "525543408799";            // numero de WhatsApp Business con lada pais, solo digitos. Ej. 5215512345678
+const PRIMERA_ENTREGA = "";     // "AAAA-MM-DD": primer dia con producto disponible; vacio = desde hoy
+const ENVIO = 99;               // envio cuando no hay combo
+const CAJA = 41.98;             // caja + sticker + 2 geles + forro
+const LALAMOVE = 75;            // promedio por entrega
+const MIN_KG = 50, MIN_ASA = 80;
+const ALCALDIAS = ["Álvaro Obregón","Azcapotzalco","Benito Juárez","Coyoacán","Cuajimalpa","Cuauhtémoc","Gustavo A. Madero","Iztacalco","Iztapalapa","La Magdalena Contreras","Miguel Hidalgo","Milpa Alta","Tláhuac","Tlalpan","Venustiano Carranza","Xochimilco","Estado de México (zona conurbada)"];
+
+/* ---------- Fotos de producto (generadas con IA, sin marcas) ---------- */
+const FOTOS = {mt:"mt.jpg", q:"q.jpg", xa:"xa.jpg", xt:"xt.jpg", xq:"xq.jpg"};
+const foto = (id, alt, lazy) => `<img src="${FOTOS[id]}" alt="${esc(alt)}"${lazy ? ' loading="lazy"' : ''}>`;
+
+/* ---------- Lista de precios ---------- */
+const PRODUCTOS = [
+  {id:"mt", tipo:"combo", nombre:"Combo Mi Terruño", corto:"Mi Terruño", precio:549, costo:224.50, kg:1.15, asa:0, doc:2,
+   contenido:["Media barra de queso menonita Pampas (aprox. 1.15 kg)","2 docenas de tortillas de harina cocidas","Empacado al vacío"],
+   nota:"El queso de casa, como lo compras en Cuauhtémoc."},
+  {id:"q", tipo:"combo", nombre:"Combo Quesadillas", corto:"Quesadillas", precio:319, costo:110.70, kg:0, asa:2, doc:1,
+   contenido:["2 asaderos La Vaquita de 200 g","1 docena de tortillas de harina cocidas","Asadero al alto vacío"],
+   nota:"Rinde unas 12 quesadillas."},
+  {id:"xa", tipo:"extra", nombre:"Asadero La Vaquita 200 g", corto:"asadero", precio:85, costo:41.20, kg:0, asa:1, doc:0},
+  {id:"xt", tipo:"extra", nombre:"Docena de tortillas de harina", corto:"docena", precio:65, costo:28.30, kg:0, asa:0, doc:1},
+  {id:"xq", tipo:"extra", nombre:"Media barra de queso Pampas", corto:"queso", precio:339, costo:167.90, kg:1.15, asa:0, doc:0}
+];
+const FAQ = [
+  ["¿De dónde vienen los productos?","El queso menonita es Pampas, de la quesería del Campo Menonita 1-B en Cuauhtémoc, Chihuahua. El asadero es La Vaquita, que hace la familia Valles Martínez en el Campo 2A, también en Cuauhtémoc. Todo viaja directo de allá a CDMX."],
+  ["¿Son quesos 100% de leche?","Sí. Pampas es queso menonita 100% leche. El asadero La Vaquita está hecho con leche de vaca entera pasteurizada, sal, enzimas y natamicina, según su etiqueta."],
+  ["¿Cómo llega fresco?","Viaja refrigerado desde Cuauhtémoc, se guarda en refrigeración y te lo entregamos en una caja con forro térmico y geles fríos. Al recibirlo, guárdalo en el refrigerador."],
+  ["¿Qué días entregan y cuánto tarda?","Entregamos de martes a viernes en el día que elijas. Ese día te avisamos por WhatsApp cuando sale tu pedido y llega en menos de 2 horas."],
+  ["¿A qué zonas entregan?","A toda la Ciudad de México. Si tu dirección queda lejos o en el Estado de México, te confirmamos por WhatsApp antes de cobrar si hay algún cargo extra."],
+  ["¿Cómo pago?","Por transferencia o con tarjeta de débito o crédito mediante una liga de Mercado Pago. Te mandamos los datos de pago por WhatsApp al confirmar tu pedido."],
+  ["¿El envío tiene costo?","En los combos el envío ya está incluido. Si pides solo productos sueltos, sin combo, el envío cuesta $99."],
+  ["¿Por qué dice “unidades limitadas”?","Traemos el producto desde Chihuahua cada semana según los pedidos apartados. Si apartas con tiempo, aseguras tu caja en el siguiente viaje."],
+  ["¿Cómo conservo el queso, el asadero y las tortillas?","El queso y el asadero llegan empacados al vacío: guárdalos en el refrigerador y, ya abiertos, bien tapados. Las tortillas aguantan en el refri y también se pueden congelar."],
+  ["¿Necesito crear una cuenta?","No. Pides como invitado y, si quieres, la app recuerda tus datos en tu celular para el siguiente pedido."],
+  ["¿Cómo dejo la app en mi pantalla de inicio?","En iPhone, ábrela en Safari, toca Compartir y luego “Agregar a inicio”. En Android, ábrela en Chrome, toca el menú de tres puntos y luego “Agregar a la pantalla principal”."]
+];
+const ESTADOS = ["Nuevo","Pagado","En ruta","Entregado","Cancelado"];
+const CAMPOS = ["nombre","tel","calle","int","col","cp","alc","ref","recibe","telrecibe","pago"];
+
+const $ = id => document.getElementById(id);
+const pesos = n => "$" + Math.round(n).toLocaleString("es-MX");
+const ymd = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+const deYmd = s => { const [a,m,d] = s.split("-").map(Number); return new Date(a, m-1, d); };
+const DIAS = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const fechaLarga = d => DIAS[d.getDay()] + " " + d.getDate() + " de " + MESES[d.getMonth()];
+const dmy = d => String(d.getDate()).padStart(2,"0") + "/" + String(d.getMonth()+1).padStart(2,"0") + "/" + d.getFullYear();
+const lunesDe = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay()+6)%7)); return x; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const v = id => $(id).value.trim();
+const digitos = s => String(s || "").replace(/\D/g, "");
+
+function calcular(items){
+  const r = {sub:0, costo:0, combos:0, piezas:0, kg:0, asa:0, doc:0};
+  PRODUCTOS.forEach(p => {
+    const n = Number(items[p.id]) || 0; if(!n) return;
+    r.sub += n*p.precio; r.costo += n*p.costo; r.piezas += n;
+    r.kg += n*p.kg; r.asa += n*p.asa; r.doc += n*p.doc;
+    if(p.tipo === "combo") r.combos += n;
+  });
+  r.envio = (r.combos === 0 && r.piezas > 0) ? ENVIO : 0;
+  r.total = r.sub + r.envio;
+  r.util = r.piezas ? r.total - r.costo - Math.max(1, r.combos)*CAJA - LALAMOVE : 0;
+  return r;
+}
+const itemsDe = p => p.items || {mt: Number(p.combos) || 0};   // pedidos viejos solo tenian "combos"
+const COMISION_MP = t => (t*0.0349 + 4)*1.16;                   // Mercado Pago liga al instante: 3.49% + $4 + IVA, la absorbe Mi Terruño
+const utilDe = p => { const c = calcular(itemsDe(p)); return c.util - (/tarjeta|mercado/i.test(p.pago || "") ? COMISION_MP(c.total) : 0); };
+const direccionDe = p => p.calle ? [p.calle + (p.int ? " int. " + p.int : ""), p.col, p.alc, p.cp && "CP " + p.cp].filter(Boolean).join(", ") : (p.direccion || "");
+
+/* ---------- Vista cliente ---------- */
+const carrito = {mt:1, q:0, xa:0, xt:0, xq:0};
+function stepper(id, label){
+  return `<div class="step" role="group" aria-label="${esc(label)}">
+    <button type="button" data-id="${id}" data-d="-1" aria-label="Quitar ${esc(label)}">−</button>
+    <output id="n-${id}">0</output>
+    <button type="button" class="mas" data-id="${id}" data-d="1" aria-label="Agregar ${esc(label)}">+</button></div>`;
+}
+$("combos").innerHTML = PRODUCTOS.filter(p => p.tipo === "combo").map(p => `
+  <article class="combo"><div class="pic">${foto(p.id, p.nombre, false)}</div><div class="in">
+    <div class="head"><h2>${esc(p.nombre)}</h2><div class="tag">${pesos(p.precio)}</div></div>
+    <ul>${p.contenido.map(c => `<li>${esc(c)}</li>`).join("")}</ul>
+    <div class="foot"><p class="small">${esc(p.nota)}<br>Envío incluido.</p>${stepper(p.id, p.nombre)}</div>
+  </div></article>`).join("");
+$("extras").innerHTML = PRODUCTOS.filter(p => p.tipo === "extra").map(p => `
+  <div class="extra"><div class="thumb">${foto(p.id, p.nombre, true)}</div><div><b>${esc(p.nombre)}</b><span class="p">${pesos(p.precio)}</span></div>${stepper(p.id, p.nombre)}</div>`).join("");
+document.querySelectorAll(".step button").forEach(b => b.addEventListener("click", () => {
+  const id = b.dataset.id; carrito[id] = Math.min(20, Math.max(0, carrito[id] + Number(b.dataset.d))); pintarCliente();
+}));
+$("faq").innerHTML = FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
+$("c-alc").innerHTML = ALCALDIAS.map(a => `<option>${esc(a)}</option>`).join("");
+$("c-alc").value = "Cuauhtémoc";
+
+function proximasEntregas(n){
+  const out = [], d = new Date(); d.setHours(0,0,0,0);
+  if(PRIMERA_ENTREGA && deYmd(PRIMERA_ENTREGA) > d) d.setTime(deYmd(PRIMERA_ENTREGA).getTime());
+  while(out.length < n){ const w = d.getDay(); if(w >= 2 && w <= 5) out.push(new Date(d)); d.setDate(d.getDate()+1); }
+  return out;
+}
+proximasEntregas(8).forEach(d => {
+  const o = document.createElement("option"); o.value = ymd(d);
+  o.textContent = fechaLarga(d).replace(/^./, c => c.toUpperCase()); $("c-dia").appendChild(o);
+});
+try {
+  const g = JSON.parse(localStorage.getItem("mt-datos") || "null");
+  if(g) CAMPOS.forEach(k => { if(g[k] != null && $("c-" + k)) $("c-" + k).value = g[k]; });
+} catch {}
+function guardarDatos(){
+  try {
+    if($("c-recordar").checked) localStorage.setItem("mt-datos", JSON.stringify(Object.fromEntries(CAMPOS.map(k => [k, $("c-" + k).value]))));
+    else localStorage.removeItem("mt-datos");
+  } catch {}
+}
+function mensaje(){
+  const c = calcular(carrito), d = deYmd($("c-dia").value), l = ["*Pedido Mi Terruño*"];
+  PRODUCTOS.forEach(p => { if(carrito[p.id]) l.push(p.nombre + ": " + carrito[p.id]); });
+  if(c.envio) l.push("Envío: " + pesos(c.envio));
+  l.push("Total: " + pesos(c.total) + " MXN", "Nombre: " + v("c-nombre"), "Teléfono: " + v("c-tel"), "Entrega: " + DIAS[d.getDay()] + " " + dmy(d));
+  if(v("c-hora")) l.push("Hora: " + v("c-hora"));
+  l.push("Dirección: " + v("c-calle"));
+  if(v("c-int")) l.push("Interior: " + v("c-int"));
+  l.push("Colonia: " + v("c-col"), "CP: " + v("c-cp"), "Alcaldía: " + $("c-alc").value);
+  if(v("c-ref")) l.push("Referencias: " + v("c-ref").replace(/\n+/g, " "));
+  if(v("c-recibe") || v("c-telrecibe")) l.push("Recibe: " + [v("c-recibe"), v("c-telrecibe")].filter(Boolean).join(" · "));
+  l.push("Pago: " + $("c-pago").value);
+  return l.join("\n");
+}
+function pintarCliente(){
+  const c = calcular(carrito);
+  PRODUCTOS.forEach(p => { $("n-" + p.id).textContent = carrito[p.id]; });
+  const filas = PRODUCTOS.filter(p => carrito[p.id]).map(p =>
+    `<div class="line"><span>${carrito[p.id]} × ${esc(p.nombre)}</span><span>${pesos(carrito[p.id]*p.precio)}</span></div>`);
+  if(c.piezas) filas.push(`<div class="line"><span>Envío</span><span>${c.envio ? pesos(c.envio) : "Incluido"}</span></div>`);
+  $("resumen").innerHTML = filas.join("") || `<p class="small">Elige al menos un combo o un producto.</p>`;
+  $("total").textContent = pesos(c.total);
+  $("d-total").textContent = pesos(c.total);
+  $("d-items").textContent = c.piezas ? c.piezas + (c.piezas === 1 ? " producto" : " productos") + (c.envio ? " + envío" : " · envío incluido") : "";
+  $("dock").hidden = !c.piezas;
+  $("enviar").href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(mensaje());
+}
+function validarCliente(){
+  const f = [];
+  if(!calcular(carrito).piezas) f.push("al menos un producto");
+  if(!v("c-nombre")) f.push("tu nombre");
+  if(digitos(v("c-tel")).length < 10) f.push("tu celular a 10 dígitos");
+  if(!v("c-calle")) f.push("calle y número");
+  if(!v("c-col")) f.push("colonia");
+  if(!/^\d{5}$/.test(v("c-cp"))) f.push("código postal de 5 dígitos");
+  $("c-error").hidden = !f.length; $("c-error").textContent = f.length ? "Falta: " + f.join(", ") + "." : "";
+  return !f.length;
+}
+$("form-pedido").addEventListener("input", () => { pintarCliente(); if(!$("c-error").hidden) validarCliente(); });
+$("form-pedido").addEventListener("submit", e => e.preventDefault());
+$("enviar").addEventListener("click", e => { pintarCliente(); if(!validarCliente()) e.preventDefault(); else guardarDatos(); });
+$("d-ir").addEventListener("click", e => { e.preventDefault(); $("form-pedido").scrollIntoView({behavior:"smooth"}); setTimeout(() => $("c-nombre").focus({preventScroll:true}), 400); });
+$("copiar").addEventListener("click", async () => {
+  if(!validarCliente()) return;
+  guardarDatos();
+  try { await navigator.clipboard.writeText(mensaje()); $("copiar").textContent = "Pedido copiado"; }
+  catch { $("copiar").textContent = "No se pudo copiar; usa el botón de WhatsApp"; }
+  setTimeout(() => $("copiar").textContent = "Copiar pedido", 2500);
+});
+pintarCliente();
+
+}
+</script>
+</body>
+</html>
