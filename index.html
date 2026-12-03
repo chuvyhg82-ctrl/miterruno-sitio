@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Mi Terruño Pedidos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -13,15 +14,15 @@
    COLOUR crema de fondo, verde bosque dominante, terracota para precios, naranja sol y olivo de apoyo
    TYPE Playfair Display para títulos y precios + Montserrat para texto
    LAYOUT una columna de celular; banda verde, combos, extras, datos, preguntas y total fijo abajo */
-:root{color-scheme:light;
-  --bg:light-dark(#FEF7E4,#141c12);--card:light-dark(#FFFCF4,#1d2819);--ink:light-dark(#2b1d14,#f4ecda);
-  --soft:light-dark(#6b5a4c,#b9b09c);--line:light-dark(#eadcbd,#34422d);
-  --forest:light-dark(#294828,#3f6b3b);--forest-hi:light-dark(#1d361d,#2f552c);--olive:#6A7E39;
-  --terra:light-dark(#C14A2A,#d65f3d);--sun:#E6963F;--cafe:light-dark(#713829,#efb36d);--on:#FEF7E4;
-  --warn:light-dark(#a8620f,#e6a24f);--bad:light-dark(#b3372f,#ec7a6e);
+:root{color-scheme:light dark;
+  --bg:#FEF7E4;--card:#FFFCF4;--ink:#2b1d14;
+  --soft:#6b5a4c;--line:#eadcbd;
+  --forest:#294828;--forest-hi:#1d361d;--olive:#6A7E39;
+  --terra:#C14A2A;--sun:#E6963F;--cafe:#713829;--on:#FEF7E4;
+  --warn:#a8620f;--bad:#b3372f;
   --display:"Playfair Display",Georgia,serif;--body:"Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:light}
+:root[data-theme=light]{color-scheme:light dark}
+:root[data-theme=dark]{color-scheme:light dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);overflow-x:clip}
@@ -41,7 +42,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);overflow-x:
 .dots{display:flex;gap:7px}
 .dots i{width:13px;height:13px;border-radius:50%;border:1.5px solid rgba(254,247,228,.7)}
 .dots i:nth-child(1){background:#294828}.dots i:nth-child(2){background:#6A7E39}.dots i:nth-child(3){background:#C14A2A}.dots i:nth-child(4){background:#E6963F}
-main .wrap{display:flex;flex-direction:column;gap:18px;padding-top:18px;padding-bottom:110px}
+main .wrap{display:flex;flex-direction:column;gap:18px;padding-top:18px;padding-bottom:170px}
 #combos{display:flex;flex-direction:column;gap:18px}
 .combo{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
 .pic{display:block;width:100%;aspect-ratio:16/8;background:#f4e3b8}
@@ -95,7 +96,8 @@ textarea{min-height:64px;resize:vertical}
 .faq summary{cursor:pointer;font-weight:600;list-style-position:outside;margin-left:18px}
 .faq details p{margin:8px 0 0;color:var(--soft);font-size:15px}
 .dock{position:fixed;left:0;right:0;bottom:0;background:var(--forest-hi);color:var(--on);z-index:5}
-.dock .wrap{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:10px;padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+.dock .wrap{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:10px;padding-top:8px;padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+/* el espacio de abajo de la barra queda libre para el botón "Powered by Netlify" (plan gratuito, no se puede quitar) */
 .dock b{font:800 21px/1 var(--body);white-space:nowrap}
 .dock span{font-size:13px;opacity:.85;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dock a{flex:none;background:var(--sun);color:#2b1d14;text-decoration:none;font-weight:700;padding:10px 14px;border-radius:10px;white-space:nowrap}
@@ -133,7 +135,7 @@ textarea{min-height:64px;resize:vertical}
     <div class="hero" id="hero">
       <div class="flag">Primeros pedidos · unidades limitadas</div>
       <h1>El sabor que extrañas, en tu puerta</h1>
-      <p>Del Campo Menonita de Cuauhtémoc, Chihuahua, a tu puerta en CDMX en menos de 2 horas.</p>
+      <p>Del Campo Menonita de Cuauhtémoc, Chihuahua, a tu puerta en CDMX.</p>
     </div>
   </div>
 </header>
@@ -157,7 +159,7 @@ textarea{min-height:64px;resize:vertical}
         <label for="c-tel">Celular (WhatsApp)<input id="c-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="10 dígitos" required></label>
       </div>
       <div class="row2">
-        <label for="c-dia">Día de entrega <small>De martes a viernes</small><select id="c-dia"></select></label>
+        <label for="c-dia">Día de entrega <small>De martes a viernes. Pedidos después de las 6 pm, desde el siguiente día</small><select id="c-dia"></select></label>
         <label for="c-hora">Hora que te acomoda <small>Opcional</small><input id="c-hora" placeholder="Ej. después de las 4 pm"></label>
       </div>
       <div class="row2">
@@ -213,6 +215,7 @@ textarea{min-height:64px;resize:vertical}
 {
 /* ---------- Configuración (archivo del proyecto, 1-dic-2026) ---------- */
 const WHATSAPP = "525543408799";            // numero de WhatsApp Business con lada pais, solo digitos. Ej. 5215512345678
+const HORA_CORTE = 18;           // después de las 6 pm (hora de CDMX) ya no se ofrece el mismo día
 const PRIMERA_ENTREGA = "";     // "AAAA-MM-DD": primer dia con producto disponible; vacio = desde hoy
 const ENVIO = 99;               // envio cuando no hay combo
 const CAJA = 41.98;             // caja + sticker + 2 geles + forro
@@ -227,10 +230,10 @@ const foto = (id, alt, lazy) => `<img src="${FOTOS[id]}" alt="${esc(alt)}"${lazy
 /* ---------- Lista de precios ---------- */
 const PRODUCTOS = [
   {id:"mt", tipo:"combo", nombre:"Combo Mi Terruño", corto:"Mi Terruño", precio:549, costo:224.50, kg:1.15, asa:0, doc:2,
-   contenido:["Media barra de queso menonita Pampas (aprox. 1.15 kg)","2 docenas de tortillas de harina cocidas","Empacado al vacío"],
+   contenido:["Media barra de queso menonita Pampas (aprox. 1.15 kg)","2 docenas de tortillas de harina cocidas","Queso y tortillas empacados al vacío"],
    nota:"El queso de casa, como lo compras en Cuauhtémoc."},
   {id:"q", tipo:"combo", nombre:"Combo Quesadillas", corto:"Quesadillas", precio:319, costo:110.70, kg:0, asa:2, doc:1,
-   contenido:["2 asaderos La Vaquita de 200 g","1 docena de tortillas de harina cocidas","Asadero al alto vacío"],
+   contenido:["2 asaderos La Vaquita de 200 g","1 docena de tortillas de harina cocidas","Asadero y tortillas empacados al vacío"],
    nota:"Rinde unas 12 quesadillas."},
   {id:"xa", tipo:"extra", nombre:"Asadero La Vaquita 200 g", corto:"asadero", precio:85, costo:41.20, kg:0, asa:1, doc:0},
   {id:"xt", tipo:"extra", nombre:"Docena de tortillas de harina", corto:"docena", precio:65, costo:28.30, kg:0, asa:0, doc:1},
@@ -240,12 +243,12 @@ const FAQ = [
   ["¿De dónde vienen los productos?","El queso menonita es Pampas, de la quesería del Campo Menonita 1-B en Cuauhtémoc, Chihuahua. El asadero es La Vaquita, que hace la familia Valles Martínez en el Campo 2A, también en Cuauhtémoc. Todo viaja directo de allá a CDMX."],
   ["¿Son quesos 100% de leche?","Sí. Pampas es queso menonita 100% leche. El asadero La Vaquita está hecho con leche de vaca entera pasteurizada, sal, enzimas y natamicina, según su etiqueta."],
   ["¿Cómo llega fresco?","Viaja refrigerado desde Cuauhtémoc, se guarda en refrigeración y te lo entregamos en una caja con forro térmico y geles fríos. Al recibirlo, guárdalo en el refrigerador."],
-  ["¿Qué días entregan y cuánto tarda?","Entregamos de martes a viernes en el día que elijas. Ese día te avisamos por WhatsApp cuando sale tu pedido y llega en menos de 2 horas."],
+  ["¿Qué días entregan y cuánto tarda?","Entregamos de martes a viernes. Si pides antes de las 6 pm, tu pedido llega en menos de 2 horas a partir de que confirmamos tu pago o de la hora que programes. Si pides después de las 6 pm, te lo entregamos el siguiente día de entrega, a la hora que elijas. Te avisamos cuando sale tu pedido."],
   ["¿A qué zonas entregan?","A toda la Ciudad de México. Si tu dirección queda lejos o en el Estado de México, te confirmamos por WhatsApp antes de cobrar si hay algún cargo extra."],
   ["¿Cómo pago?","Por transferencia o con tarjeta de débito o crédito mediante una liga de Mercado Pago. Te mandamos los datos de pago por WhatsApp al confirmar tu pedido."],
   ["¿El envío tiene costo?","En los combos el envío ya está incluido. Si pides solo productos sueltos, sin combo, el envío cuesta $99."],
   ["¿Por qué dice “unidades limitadas”?","Traemos el producto desde Chihuahua cada semana según los pedidos apartados. Si apartas con tiempo, aseguras tu caja en el siguiente viaje."],
-  ["¿Cómo conservo el queso, el asadero y las tortillas?","El queso y el asadero llegan empacados al vacío: guárdalos en el refrigerador y, ya abiertos, bien tapados. Las tortillas aguantan en el refri y también se pueden congelar."],
+  ["¿Cómo conservo el queso, el asadero y las tortillas?","Todo llega empacado al vacío: el queso, el asadero y también las tortillas. Guárdalos en el refrigerador y, ya abiertos, bien tapados. Las tortillas llegan refrigeradas, no congeladas; si no las vas a usar pronto, puedes congelarlas."],
   ["¿Necesito crear una cuenta?","No. Pides como invitado y, si quieres, la app recuerda tus datos en tu celular para el siguiente pedido."],
   ["¿Cómo dejo la app en mi pantalla de inicio?","En iPhone, ábrela en Safari, toca Compartir y luego “Agregar a inicio”. En Android, ábrela en Chrome, toca el menú de tres puntos y luego “Agregar a la pantalla principal”."]
 ];
@@ -306,8 +309,13 @@ $("faq").innerHTML = FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><
 $("c-alc").innerHTML = ALCALDIAS.map(a => `<option>${esc(a)}</option>`).join("");
 $("c-alc").value = "Cuauhtémoc";
 
+function ahoraCDMX(){
+  const p = {}; new Intl.DateTimeFormat("en-CA",{timeZone:"America/Mexico_City",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).forEach(x => p[x.type] = x.value);
+  return {fecha: new Date(+p.year, +p.month - 1, +p.day), hora: +p.hour};
+}
 function proximasEntregas(n){
-  const out = [], d = new Date(); d.setHours(0,0,0,0);
+  const out = [], a = ahoraCDMX(), d = a.fecha;
+  if(a.hora >= HORA_CORTE) d.setDate(d.getDate()+1);
   if(PRIMERA_ENTREGA && deYmd(PRIMERA_ENTREGA) > d) d.setTime(deYmd(PRIMERA_ENTREGA).getTime());
   while(out.length < n){ const w = d.getDay(); if(w >= 2 && w <= 5) out.push(new Date(d)); d.setDate(d.getDate()+1); }
   return out;
