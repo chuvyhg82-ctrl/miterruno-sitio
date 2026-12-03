@@ -13,7 +13,7 @@
    COLOUR crema de fondo, verde bosque dominante, terracota para precios, naranja sol y olivo de apoyo
    TYPE Playfair Display para títulos y precios + Montserrat para texto
    LAYOUT una columna de celular; banda verde, combos, extras, datos, preguntas y total fijo abajo */
-:root{color-scheme:light dark;
+:root{color-scheme:light;
   --bg:light-dark(#FEF7E4,#141c12);--card:light-dark(#FFFCF4,#1d2819);--ink:light-dark(#2b1d14,#f4ecda);
   --soft:light-dark(#6b5a4c,#b9b09c);--line:light-dark(#eadcbd,#34422d);
   --forest:light-dark(#294828,#3f6b3b);--forest-hi:light-dark(#1d361d,#2f552c);--olive:#6A7E39;
@@ -21,23 +21,23 @@
   --warn:light-dark(#a8620f,#e6a24f);--bad:light-dark(#b3372f,#ec7a6e);
   --display:"Playfair Display",Georgia,serif;--body:"Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif}
 :root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);overflow-x:clip}
 [hidden]{display:none !important}
 .wrap{max-width:600px;margin:0 auto;padding:0 16px}
 .top{background:var(--forest);color:var(--on)}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0}
-.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:21px}
-.brand img{width:44px;height:44px;border-radius:50%;background:#FEF7E4;padding:2px}
+.bar{display:flex;align-items:center;justify-content:center;gap:12px;padding:16px 0 2px}
+.brand{display:flex;flex-direction:column;align-items:center;gap:6px;font-family:var(--display);font-weight:800;font-size:clamp(24px,6.5vw,30px);line-height:1.05;letter-spacing:.03em;text-transform:uppercase}
+.brand img{width:64px;height:64px;border-radius:50%;background:#FEF7E4;padding:3px;box-shadow:0 0 0 3px rgba(254,247,228,.25)}
 .tabs{display:flex;gap:6px}
 .tabs a{color:var(--on);text-decoration:none;font-weight:600;font-size:14px;padding:8px 12px;border-radius:999px;border:1px solid transparent;opacity:.8}
 .tabs a[aria-current=page]{border-color:rgba(254,247,228,.5);opacity:1}
-.hero{padding:6px 0 26px;display:flex;flex-direction:column;gap:10px}
-.flag{align-self:flex-start;background:var(--sun);color:#2b1d14;font-weight:700;font-size:13px;padding:5px 10px;border-radius:6px}
-.hero h1{font-family:var(--display);font-weight:800;font-size:clamp(32px,9vw,44px);line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
-.hero p{margin:0;font-size:15px;opacity:.92}
+.hero{padding:8px 0 18px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+.flag{align-self:center;background:var(--sun);color:#2b1d14;font-weight:700;font-size:13px;padding:4px 10px;border-radius:6px;white-space:nowrap}
+.hero h1{font-family:var(--display);font-weight:800;font-size:clamp(24px,6.6vw,32px);line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.hero p{margin:0;font-size:14px;opacity:.92;max-width:34em}
 .dots{display:flex;gap:7px}
 .dots i{width:13px;height:13px;border-radius:50%;border:1.5px solid rgba(254,247,228,.7)}
 .dots i:nth-child(1){background:#294828}.dots i:nth-child(2){background:#6A7E39}.dots i:nth-child(3){background:#C14A2A}.dots i:nth-child(4){background:#E6963F}
@@ -49,7 +49,7 @@ main .wrap{display:flex;flex-direction:column;gap:18px;padding-top:18px;padding-
 .combo .in{padding:16px 18px 18px;display:flex;flex-direction:column;gap:12px}
 .combo .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 h2{font-family:var(--display);font-weight:700;font-size:24px;line-height:1.1;margin:0;color:var(--cafe);text-wrap:balance}
-.tag{flex:none;font-family:var(--display);font-weight:800;font-size:28px;line-height:1;background:var(--terra);color:var(--on);padding:7px 11px 9px;border-radius:8px;transform:rotate(-2deg);white-space:nowrap}
+.tag{flex:none;font-family:var(--body);font-weight:800;font-size:26px;letter-spacing:-.01em;line-height:1;background:var(--terra);color:var(--on);padding:7px 11px 9px;border-radius:8px;transform:rotate(-2deg);white-space:nowrap}
 .combo ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px;font-weight:500}
 .combo li{padding-left:18px;position:relative}
 .combo li::before{content:"";position:absolute;left:0;top:.5em;width:9px;height:9px;border-radius:50%;background:var(--olive)}
@@ -81,9 +81,11 @@ textarea{min-height:64px;resize:vertical}
 .line{display:flex;justify-content:space-between;gap:12px}
 .line span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
 .sum{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--line);padding-top:10px;font-weight:700}
-.sum b{font:800 30px/1 var(--display);color:var(--terra);white-space:nowrap}
+.sum b{font:800 28px/1 var(--body);color:var(--terra);white-space:nowrap}
 .btn{display:block;text-align:center;text-decoration:none;font:700 17px var(--body);border:0;border-radius:12px;padding:15px 16px;cursor:pointer;background:var(--forest);color:var(--on)}
 .btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line);font-size:15px;padding:11px 14px}
+.alt-box{border-top:1px dashed var(--line);padding-top:14px;display:flex;flex-direction:column;gap:12px}
+.ok{background:color-mix(in srgb,var(--olive) 18%,var(--card));border:1px solid var(--olive);border-radius:10px;padding:12px;font-weight:600;margin:0}
 .linkbtn{align-self:center;min-height:44px;padding:8px 12px;background:none;border:0;color:var(--ink);font:600 15px var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .btn.mini{font-size:14px;padding:8px 12px;border-radius:9px}
 .err{color:var(--bad);font-weight:600;font-size:14px;margin:0}
@@ -93,10 +95,10 @@ textarea{min-height:64px;resize:vertical}
 .faq summary{cursor:pointer;font-weight:600;list-style-position:outside;margin-left:18px}
 .faq details p{margin:8px 0 0;color:var(--soft);font-size:15px}
 .dock{position:fixed;left:0;right:0;bottom:0;background:var(--forest-hi);color:var(--on);z-index:5}
-.dock .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
-.dock b{font:800 24px/1 var(--display);white-space:nowrap}
-.dock span{font-size:13px;opacity:.85;display:block}
-.dock a{background:var(--sun);color:#2b1d14;text-decoration:none;font-weight:700;padding:11px 14px;border-radius:10px;white-space:nowrap}
+.dock .wrap{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:10px;padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+.dock b{font:800 21px/1 var(--body);white-space:nowrap}
+.dock span{font-size:13px;opacity:.85;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dock a{flex:none;background:var(--sun);color:#2b1d14;text-decoration:none;font-weight:700;padding:10px 14px;border-radius:10px;white-space:nowrap}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px}
 .kpi{background:var(--bg);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
 .kpi span{font-size:13px;color:var(--soft);font-weight:600}
@@ -122,16 +124,16 @@ textarea{min-height:64px;resize:vertical}
 </style>
 </head>
 <body>
+<form name="pedido" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="bot-field"><input name="nombre"><input name="email"><input name="telefono"><input name="entrega"><input name="total"><textarea name="pedido"></textarea></form>
 <header class="top">
   <div class="wrap">
     <div class="bar">
-      <div class="brand"><img src="logo.png" alt="">Mi Terruño</div>
+      <div class="brand"><img src="logo.png" alt=""><span>Mi Terruño</span><div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
     </div>
     <div class="hero" id="hero">
-      <div class="flag">Primeros pedidos esta semana · unidades limitadas</div>
+      <div class="flag">Primeros pedidos · unidades limitadas</div>
       <h1>El sabor que extrañas, en tu puerta</h1>
-      <p>Directo del Campo Menonita de Cuauhtémoc, Chihuahua. Entrega en CDMX en menos de 2 horas.</p>
-      <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <p>Del Campo Menonita de Cuauhtémoc, Chihuahua, a tu puerta en CDMX en menos de 2 horas.</p>
     </div>
   </div>
 </header>
@@ -183,6 +185,13 @@ textarea{min-height:64px;resize:vertical}
       <a class="btn" id="enviar" href="#" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a>
       <button type="button" class="linkbtn" id="copiar">¿No se abrió WhatsApp? Copia tu pedido</button>
       <p class="small">Se abre WhatsApp con tu pedido ya escrito. Ahí te confirmamos y te mandamos los datos de pago.</p>
+      <button type="button" class="linkbtn" id="sin-wa" aria-expanded="false" aria-controls="caja-correo">¿No usas WhatsApp? Envía tu pedido aquí</button>
+      <div class="alt-box" id="caja-correo" hidden>
+        <label for="c-email">Tu correo electrónico <small>Te escribiremos ahí para confirmar tu pedido y mandarte los datos de pago</small><input id="c-email" type="email" inputmode="email" autocomplete="email"></label>
+        <p class="err" id="e-error" hidden></p>
+        <button type="button" class="btn" id="enviar-correo">Enviar pedido</button>
+        <p class="ok" id="e-ok" hidden></p>
+      </div>
     </form>
 
     <section class="panel faq" aria-labelledby="t-faq">
@@ -194,7 +203,7 @@ textarea{min-height:64px;resize:vertical}
   <div class="dock" id="dock" hidden>
     <div class="wrap">
       <div><b id="d-total">$0</b><span id="d-items"></span></div>
-      <a href="#form-pedido" id="d-ir">Llenar mis datos</a>
+      <a href="#form-pedido" id="d-ir">Continuar</a>
     </div>
   </div>
 </main>
@@ -275,7 +284,7 @@ const utilDe = p => { const c = calcular(itemsDe(p)); return c.util - (/tarjeta|
 const direccionDe = p => p.calle ? [p.calle + (p.int ? " int. " + p.int : ""), p.col, p.alc, p.cp && "CP " + p.cp].filter(Boolean).join(", ") : (p.direccion || "");
 
 /* ---------- Vista cliente ---------- */
-const carrito = {mt:1, q:0, xa:0, xt:0, xq:0};
+const carrito = {mt:0, q:0, xa:0, xt:0, xq:0};
 function stepper(id, label){
   return `<div class="step" role="group" aria-label="${esc(label)}">
     <button type="button" data-id="${id}" data-d="-1" aria-label="Quitar ${esc(label)}">−</button>
@@ -340,7 +349,7 @@ function pintarCliente(){
   $("resumen").innerHTML = filas.join("") || `<p class="small">Elige al menos un combo o un producto.</p>`;
   $("total").textContent = pesos(c.total);
   $("d-total").textContent = pesos(c.total);
-  $("d-items").textContent = c.piezas ? c.piezas + (c.piezas === 1 ? " producto" : " productos") + (c.envio ? " + envío" : " · envío incluido") : "";
+  $("d-items").textContent = c.piezas ? (c.envio ? "+ envío $99" : "Envío incluido") : "";
   $("dock").hidden = !c.piezas;
   $("enviar").href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(mensaje());
 }
@@ -367,6 +376,36 @@ $("copiar").addEventListener("click", async () => {
   setTimeout(() => $("copiar").textContent = "¿No se abrió WhatsApp? Copia tu pedido", 3500);
 });
 pintarCliente();
+
+/* ---------- Pedido sin WhatsApp: formulario de Netlify ---------- */
+$("sin-wa").addEventListener("click", () => {
+  const abierto = $("caja-correo").hidden;
+  $("caja-correo").hidden = !abierto; $("sin-wa").setAttribute("aria-expanded", String(abierto));
+  if(abierto) setTimeout(() => $("c-email").focus(), 50);
+});
+$("enviar-correo").addEventListener("click", async () => {
+  const err = $("e-error"), ok = $("e-ok");
+  ok.hidden = true;
+  if(!validarCliente()){ err.hidden = false; err.textContent = "Completa primero los datos de arriba."; return; }
+  const email = $("c-email").value.trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ err.hidden = false; err.textContent = "Escribe un correo válido."; return; }
+  err.hidden = true;
+  const c = calcular(carrito), d = deYmd($("c-dia").value);
+  const datos = {"form-name":"pedido", "bot-field":"", nombre: v("c-nombre"), email, telefono: v("c-tel"),
+    entrega: DIAS[d.getDay()] + " " + dmy(d), total: pesos(c.total), pedido: mensaje()};
+  const enNetlify = /(^|\.)miterruno\.mx$|netlify\.app$/.test(location.hostname);
+  if(!enNetlify){ ok.hidden = false; ok.textContent = "Vista previa: en tu página real este pedido se enviaría y te llegaría por correo."; return; }
+  $("enviar-correo").disabled = true; $("enviar-correo").textContent = "Enviando…";
+  try {
+    const r = await fetch("/", {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body: new URLSearchParams(datos).toString()});
+    if(!r.ok) throw new Error(r.status);
+    guardarDatos();
+    ok.hidden = false; ok.textContent = "¡Pedido recibido! Te escribiremos a " + email + " para confirmarlo y mandarte los datos de pago.";
+  } catch {
+    err.hidden = false; err.textContent = "No se pudo enviar. Intenta de nuevo o escríbenos a hola@miterruno.mx.";
+  }
+  $("enviar-correo").disabled = false; $("enviar-correo").textContent = "Enviar pedido";
+});
 
 }
 </script>
