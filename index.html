@@ -90,6 +90,13 @@ textarea{min-height:64px;resize:vertical}
 .linkbtn{align-self:center;min-height:44px;padding:8px 12px;background:none;border:0;color:var(--ink);font:600 15px var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .btn.mini{font-size:14px;padding:8px 12px;border-radius:9px}
 .err{color:var(--bad);font-weight:600;font-size:14px;margin:0}
+.pago{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.pago p{margin:0}
+.pago .clabe{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pago .clabe b{font:700 18px/1.2 var(--body);letter-spacing:.04em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.agotado{flex:none;background:var(--bad);color:var(--on);font-weight:700;font-size:13px;padding:5px 10px;border-radius:6px;white-space:nowrap}
+.sin-stock .pic img,.sin-stock .thumb img{filter:grayscale(1);opacity:.6}
+.step button:disabled{opacity:.35;cursor:not-allowed}
 .foot-note{color:var(--soft);font-size:14px;text-align:center;margin:0}
 .faq details{border-top:1px dashed var(--line);padding:12px 0}
 .faq details:first-of-type{border-top:0;padding-top:0}
@@ -126,7 +133,7 @@ textarea{min-height:64px;resize:vertical}
 </style>
 </head>
 <body>
-<form name="pedido" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="bot-field"><input name="nombre"><input name="email"><input name="telefono"><input name="entrega"><input name="total"><textarea name="pedido"></textarea></form>
+<form name="pedido" data-netlify="true" netlify-honeypot="bot-field" hidden><input type="hidden" name="subject" data-remove-prefix value="Nuevo pedido Mi Terruño (sin WhatsApp)"><input name="bot-field"><input name="nombre"><input name="email"><input name="telefono"><input name="entrega"><input name="total"><textarea name="pedido"></textarea></form>
 <header class="top">
   <div class="wrap">
     <div class="bar">
@@ -181,18 +188,21 @@ textarea{min-height:64px;resize:vertical}
       </label>
       <label class="check" for="c-recordar"><input type="checkbox" id="c-recordar" checked>Recordar mis datos en este celular</label>
       <h3>Tu pedido</h3>
+      <p class="err" id="stock-aviso" hidden></p>
       <div class="lines" id="resumen"></div>
       <div class="sum"><span>Total</span><b id="total">$0</b></div>
       <p class="err" id="c-error" hidden></p>
       <a class="btn" id="enviar" href="#" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a>
       <button type="button" class="linkbtn" id="copiar">¿No se abrió WhatsApp? Copia tu pedido</button>
-      <p class="small">Se abre WhatsApp con tu pedido ya escrito. Ahí te confirmamos y te mandamos los datos de pago.</p>
+      <p class="small">Se abre WhatsApp con tu pedido ya escrito. Ahí te confirmamos tu pedido.</p>
+      <div class="pago" id="pago-wa" hidden></div>
       <button type="button" class="linkbtn" id="sin-wa" aria-expanded="false" aria-controls="caja-correo">¿No usas WhatsApp? Envía tu pedido aquí</button>
       <div class="alt-box" id="caja-correo" hidden>
-        <label for="c-email">Tu correo electrónico <small>Te escribiremos ahí para confirmar tu pedido y mandarte los datos de pago</small><input id="c-email" type="email" inputmode="email" autocomplete="email"></label>
+        <label for="c-email">Tu correo electrónico <small>Te escribiremos ahí para confirmar tu pedido</small><input id="c-email" type="email" inputmode="email" autocomplete="email"></label>
         <p class="err" id="e-error" hidden></p>
         <button type="button" class="btn" id="enviar-correo">Enviar pedido</button>
         <p class="ok" id="e-ok" hidden></p>
+        <div class="pago" id="pago-correo" hidden></div>
       </div>
     </form>
 
@@ -221,6 +231,11 @@ const ENVIO = 99;               // envio cuando no hay combo
 const CAJA = 41.98;             // caja + sticker + 2 geles + forro
 const LALAMOVE = 75;            // promedio por entrega
 const MIN_KG = 50, MIN_ASA = 80;
+/* Datos para transferencia (se muestran al cliente después de enviar su pedido) */
+const BANCO = "Scotiabank", CLABE = "044180256059781123", TITULAR = "Jesús Hernández González";
+/* Hoja de Google "Mi Terruño – Disponibilidad": columna A insumo (queso, asadero, tortillas), columna B hay (sí/no).
+   Debe estar compartida como "Cualquier persona con el enlace: Lector". Si no se puede leer, todo se muestra disponible. */
+const HOJA_DISPONIBILIDAD = "1JUSIIYvCYsrsvxUiFLSrsuxm16Un_YUVO_EoDdIAz4o";
 const ALCALDIAS = ["Álvaro Obregón","Azcapotzalco","Benito Juárez","Coyoacán","Cuajimalpa","Cuauhtémoc","Gustavo A. Madero","Iztacalco","Iztapalapa","La Magdalena Contreras","Miguel Hidalgo","Milpa Alta","Tláhuac","Tlalpan","Venustiano Carranza","Xochimilco","Estado de México (zona conurbada)"];
 
 /* ---------- Fotos de producto (generadas con IA, sin marcas) ---------- */
@@ -229,15 +244,15 @@ const foto = (id, alt, lazy) => `<img src="${FOTOS[id]}" alt="${esc(alt)}"${lazy
 
 /* ---------- Lista de precios ---------- */
 const PRODUCTOS = [
-  {id:"mt", tipo:"combo", nombre:"Combo Mi Terruño", corto:"Mi Terruño", precio:549, costo:224.50, kg:1.15, asa:0, doc:2,
+  {id:"mt", tipo:"combo", nombre:"Combo Mi Terruño", corto:"Mi Terruño", precio:549, costo:224.50, kg:1.15, asa:0, doc:2, insumos:["queso","tortillas"],
    contenido:["Media barra de queso menonita Pampas (aprox. 1.15 kg)","2 docenas de tortillas de harina cocidas","Queso y tortillas empacados al vacío"],
    nota:"El queso de casa, como lo compras en Cuauhtémoc."},
-  {id:"q", tipo:"combo", nombre:"Combo Quesadillas", corto:"Quesadillas", precio:319, costo:110.70, kg:0, asa:2, doc:1,
+  {id:"q", tipo:"combo", nombre:"Combo Quesadillas", corto:"Quesadillas", precio:319, costo:110.70, kg:0, asa:2, doc:1, insumos:["asadero","tortillas"],
    contenido:["2 asaderos La Vaquita de 200 g","1 docena de tortillas de harina cocidas","Asadero y tortillas empacados al vacío"],
    nota:"Rinde unas 12 quesadillas."},
-  {id:"xa", tipo:"extra", nombre:"Asadero La Vaquita 200 g", corto:"asadero", precio:85, costo:41.20, kg:0, asa:1, doc:0},
-  {id:"xt", tipo:"extra", nombre:"Docena de tortillas de harina", corto:"docena", precio:65, costo:28.30, kg:0, asa:0, doc:1},
-  {id:"xq", tipo:"extra", nombre:"Media barra de queso Pampas", corto:"queso", precio:339, costo:167.90, kg:1.15, asa:0, doc:0}
+  {id:"xa", tipo:"extra", nombre:"Asadero La Vaquita 200 g", corto:"asadero", precio:85, costo:41.20, kg:0, asa:1, doc:0, insumos:["asadero"]},
+  {id:"xt", tipo:"extra", nombre:"Docena de tortillas de harina", corto:"docena", precio:65, costo:28.30, kg:0, asa:0, doc:1, insumos:["tortillas"]},
+  {id:"xq", tipo:"extra", nombre:"Media barra de queso Pampas", corto:"queso", precio:339, costo:167.90, kg:1.15, asa:0, doc:0, insumos:["queso"]}
 ];
 const FAQ = [
   ["¿De dónde vienen los productos?","El queso menonita es Pampas, de la quesería del Campo Menonita 1-B en Cuauhtémoc, Chihuahua. El asadero es La Vaquita, que hace la familia Valles Martínez en el Campo 2A, también en Cuauhtémoc. Todo viaja directo de allá a CDMX."],
@@ -245,7 +260,7 @@ const FAQ = [
   ["¿Cómo llega fresco?","Viaja refrigerado desde Cuauhtémoc, se guarda en refrigeración y te lo entregamos en una caja con forro térmico y geles fríos. Al recibirlo, guárdalo en el refrigerador."],
   ["¿Qué días entregan y cuánto tarda?","Entregamos de martes a viernes. Si pides antes de las 6 pm, tu pedido llega en menos de 2 horas a partir de que confirmamos tu pago o de la hora que programes. Si pides después de las 6 pm, te lo entregamos el siguiente día de entrega, a la hora que elijas. Te avisamos cuando sale tu pedido."],
   ["¿A qué zonas entregan?","A toda la Ciudad de México. Si tu dirección queda lejos o en el Estado de México, te confirmamos por WhatsApp antes de cobrar si hay algún cargo extra."],
-  ["¿Cómo pago?","Por transferencia o con tarjeta de débito o crédito mediante una liga de Mercado Pago. Te mandamos los datos de pago por WhatsApp al confirmar tu pedido."],
+  ["¿Cómo pago?","Por transferencia o con tarjeta de débito o crédito mediante una liga de Mercado Pago. Al enviar tu pedido te mostramos los datos para transferir; haz tu pago cuando te confirmemos el pedido. Si eliges tarjeta, te mandamos la liga de Mercado Pago al confirmar."],
   ["¿El envío tiene costo?","En los combos el envío ya está incluido. Si pides solo productos sueltos, sin combo, el envío cuesta $99."],
   ["¿Por qué dice “unidades limitadas”?","Traemos el producto desde Chihuahua cada semana según los pedidos apartados. Si apartas con tiempo, aseguras tu caja en el siguiente viaje."],
   ["¿Cómo conservo el queso, el asadero y las tortillas?","Todo llega empacado al vacío: el queso, el asadero y también las tortillas. Guárdalos en el refrigerador y, ya abiertos, bien tapados. Las tortillas llegan refrigeradas, no congeladas; si no las vas a usar pronto, puedes congelarlas."],
@@ -295,13 +310,46 @@ function stepper(id, label){
     <button type="button" class="mas" data-id="${id}" data-d="1" aria-label="Agregar ${esc(label)}">+</button></div>`;
 }
 $("combos").innerHTML = PRODUCTOS.filter(p => p.tipo === "combo").map(p => `
-  <article class="combo"><div class="pic">${foto(p.id, p.nombre, false)}</div><div class="in">
+  <article class="combo" data-prod="${p.id}"><div class="pic">${foto(p.id, p.nombre, false)}</div><div class="in">
     <div class="head"><h2>${esc(p.nombre)}</h2><div class="tag">${pesos(p.precio)}</div></div>
     <ul>${p.contenido.map(c => `<li>${esc(c)}</li>`).join("")}</ul>
-    <div class="foot"><p class="small">${esc(p.nota)}<br>Envío incluido.</p>${stepper(p.id, p.nombre)}</div>
+    <div class="foot"><p class="small">${esc(p.nota)}<br>Envío incluido.</p><span class="agotado" hidden>Agotado</span>${stepper(p.id, p.nombre)}</div>
   </div></article>`).join("");
 $("extras").innerHTML = PRODUCTOS.filter(p => p.tipo === "extra").map(p => `
-  <div class="extra"><div class="thumb">${foto(p.id, p.nombre, true)}</div><div><b>${esc(p.nombre)}</b><span class="p">${pesos(p.precio)}</span></div>${stepper(p.id, p.nombre)}</div>`).join("");
+  <div class="extra" data-prod="${p.id}"><div class="thumb">${foto(p.id, p.nombre, true)}</div><div><b>${esc(p.nombre)}</b><span class="p">${pesos(p.precio)}</span> <span class="agotado" hidden>Agotado</span></div>${stepper(p.id, p.nombre)}</div>`).join("");
+
+/* ---------- Disponibilidad desde la hoja de Google ---------- */
+let agotados = new Set();
+const sinAcentos = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase();
+const agotado = p => (p.insumos || []).some(i => agotados.has(i));
+function aplicarDisponibilidad(){
+  const quitados = [];
+  PRODUCTOS.forEach(p => {
+    const el = document.querySelector(`[data-prod="${p.id}"]`), no = agotado(p);
+    if(!el) return;
+    el.classList.toggle("sin-stock", no);
+    el.querySelector(".agotado").hidden = !no;
+    el.querySelector(".step .mas").disabled = no;
+    if(no && carrito[p.id]){ carrito[p.id] = 0; quitados.push(p.nombre); }
+  });
+  if(quitados.length){ $("stock-aviso").hidden = false; $("stock-aviso").textContent = "Se agotó: " + quitados.join(", ") + ". Lo quitamos de tu pedido."; }
+  pintarCliente();
+}
+async function leerDisponibilidad(){
+  if(!HOJA_DISPONIBILIDAD) return;
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 6000);
+  try {
+    const r = await fetch(`https://docs.google.com/spreadsheets/d/${HOJA_DISPONIBILIDAD}/gviz/tq?tqx=out:csv&sheet=Disponibilidad&t=${Date.now()}`, {signal: ctl.signal, cache: "no-store"});
+    if(!r.ok) throw new Error(r.status);
+    const nuevos = new Set();
+    (await r.text()).split(/\r?\n/).forEach(fila => {
+      const celdas = (fila.match(/"([^"]*)"|[^,]+/g) || []).map(c => sinAcentos(c.replace(/^"|"$/g, "")));
+      if(celdas[0] && /^no\b/.test(celdas[1] || "")) nuevos.add(celdas[0]);
+    });
+    agotados = nuevos; aplicarDisponibilidad();
+  } catch { /* si no se puede leer la hoja, se deja todo como estaba (disponible) */ }
+  clearTimeout(t);
+}
 document.querySelectorAll(".step button").forEach(b => b.addEventListener("click", () => {
   const id = b.dataset.id; carrito[id] = Math.min(20, Math.max(0, carrito[id] + Number(b.dataset.d))); pintarCliente();
 }));
@@ -344,7 +392,8 @@ function mensaje(){
   if(v("c-int")) l.push("Interior: " + v("c-int"));
   l.push("Colonia: " + v("c-col"), "CP: " + v("c-cp"), "Alcaldía: " + $("c-alc").value);
   if(v("c-ref")) l.push("Referencias: " + v("c-ref").replace(/\n+/g, " "));
-  if(v("c-recibe") || v("c-telrecibe")) l.push("Recibe: " + [v("c-recibe"), v("c-telrecibe")].filter(Boolean).join(" · "));
+  if(v("c-recibe")) l.push("Recibe: " + v("c-recibe"));
+  if(v("c-telrecibe")) l.push("Celular de quien recibe: " + v("c-telrecibe"));
   l.push("Pago: " + $("c-pago").value);
   return l.join("\n");
 }
@@ -364,6 +413,7 @@ function pintarCliente(){
 function validarCliente(){
   const f = [];
   if(!calcular(carrito).piezas) f.push("al menos un producto");
+  if(PRODUCTOS.some(p => carrito[p.id] && agotado(p))) f.push("quitar los productos agotados");
   if(!v("c-nombre")) f.push("tu nombre");
   if(digitos(v("c-tel")).length < 10) f.push("tu celular a 10 dígitos");
   if(!v("c-calle")) f.push("calle y número");
@@ -374,7 +424,27 @@ function validarCliente(){
 }
 $("form-pedido").addEventListener("input", () => { pintarCliente(); if(!$("c-error").hidden) validarCliente(); });
 $("form-pedido").addEventListener("submit", e => e.preventDefault());
-$("enviar").addEventListener("click", e => { pintarCliente(); if(!validarCliente()) e.preventDefault(); else guardarDatos(); });
+function mostrarPago(caja, total, via){
+  const tarjeta = /tarjeta|mercado/i.test($("c-pago").value);
+  const comprobante = via === "wa" ? "por este mismo WhatsApp" : "a hola@miterruno.mx";
+  caja.innerHTML = tarjeta
+    ? `<p><b>Pago con tarjeta</b></p><p>Al confirmar tu pedido te mandamos la liga de Mercado Pago por ${pesos(total)}.</p>`
+    : `<p><b>Datos para tu transferencia</b></p>
+       <p>Banco: ${esc(BANCO)}<br>Titular: ${esc(TITULAR)}<br>Monto: <b>${pesos(total)}</b></p>
+       <div class="clabe"><span>CLABE: <b>${esc(CLABE)}</b></span><button type="button" class="btn alt mini">Copiar CLABE</button></div>
+       <p class="small">Haz tu transferencia cuando te confirmemos el pedido y mándanos el comprobante ${comprobante}.</p>`;
+  const b = caja.querySelector("button");
+  if(b) b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(CLABE); b.textContent = "CLABE copiada"; } catch { b.textContent = "Cópiala a mano"; }
+    setTimeout(() => b.textContent = "Copiar CLABE", 2500);
+  });
+  caja.hidden = false;
+}
+$("enviar").addEventListener("click", e => {
+  pintarCliente();
+  if(!validarCliente()){ e.preventDefault(); return; }
+  guardarDatos(); mostrarPago($("pago-wa"), calcular(carrito).total, "wa");
+});
 $("d-ir").addEventListener("click", e => { e.preventDefault(); $("form-pedido").scrollIntoView({behavior:"smooth"}); setTimeout(() => $("c-nombre").focus({preventScroll:true}), 400); });
 $("copiar").addEventListener("click", async () => {
   if(!validarCliente()) return;
@@ -384,6 +454,9 @@ $("copiar").addEventListener("click", async () => {
   setTimeout(() => $("copiar").textContent = "¿No se abrió WhatsApp? Copia tu pedido", 3500);
 });
 pintarCliente();
+leerDisponibilidad();
+setInterval(leerDisponibilidad, 3*60*1000);
+document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible") leerDisponibilidad(); });
 
 /* ---------- Pedido sin WhatsApp: formulario de Netlify ---------- */
 $("sin-wa").addEventListener("click", () => {
@@ -399,16 +472,23 @@ $("enviar-correo").addEventListener("click", async () => {
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ err.hidden = false; err.textContent = "Escribe un correo válido."; return; }
   err.hidden = true;
   const c = calcular(carrito), d = deYmd($("c-dia").value);
-  const datos = {"form-name":"pedido", "bot-field":"", nombre: v("c-nombre"), email, telefono: v("c-tel"),
+  const subject = "Nuevo pedido Mi Terruño (sin WhatsApp) – " + v("c-nombre") + " – " + pesos(c.total) + " – " + DIAS[d.getDay()].slice(0,3) + " " + dmy(d).slice(0,5);
+  const datos = {"form-name":"pedido", "bot-field":"", subject, nombre: v("c-nombre"), email, telefono: v("c-tel"),
     entrega: DIAS[d.getDay()] + " " + dmy(d), total: pesos(c.total), pedido: mensaje()};
   const enNetlify = /(^|\.)miterruno\.mx$|netlify\.app$/.test(location.hostname);
-  if(!enNetlify){ ok.hidden = false; ok.textContent = "Vista previa: en tu página real este pedido se enviaría y te llegaría por correo."; return; }
+  const listo = () => {
+    guardarDatos();
+    ok.hidden = false; ok.textContent = "¡Pedido recibido! Te escribiremos a " + email + " para confirmarlo.";
+    mostrarPago($("pago-correo"), c.total, "correo");
+    Object.keys(carrito).forEach(k => carrito[k] = 0);   // vaciar el carrito para no mandar el pedido dos veces
+    pintarCliente();
+  };
+  if(!enNetlify){ listo(); ok.textContent = "Vista previa (no se envió): " + ok.textContent + " Asunto: " + subject; return; }
   $("enviar-correo").disabled = true; $("enviar-correo").textContent = "Enviando…";
   try {
     const r = await fetch("/", {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body: new URLSearchParams(datos).toString()});
     if(!r.ok) throw new Error(r.status);
-    guardarDatos();
-    ok.hidden = false; ok.textContent = "¡Pedido recibido! Te escribiremos a " + email + " para confirmarlo y mandarte los datos de pago.";
+    listo();
   } catch {
     err.hidden = false; err.textContent = "No se pudo enviar. Intenta de nuevo o escríbenos a hola@miterruno.mx.";
   }
