@@ -153,6 +153,7 @@ textarea{min-height:64px;resize:vertical}
 <!-- ============ VISTA CLIENTE ============ -->
 <main id="vista-pedido">
   <div class="wrap">
+    <section class="panel" id="resultado-pago" role="status" hidden></section>
     <div id="combos"></div>
     <p class="small">Fotos ilustrativas, ya servido. La salsa y los utensilios no se incluyen.</p>
     <section class="panel" aria-labelledby="t-extras">
@@ -189,17 +190,21 @@ textarea{min-height:64px;resize:vertical}
         <label for="c-telrecibe">Celular de quien recibe <small>Opcional</small><input id="c-telrecibe" type="tel" inputmode="tel"></label>
       </div>
       <label for="c-pago">Forma de pago
-        <select id="c-pago"><option>Transferencia</option><option>Tarjeta de débito o crédito (liga de Mercado Pago)</option></select>
+        <select id="c-pago"><option>Transferencia</option><option>Tarjeta de débito o crédito (Mercado Pago)</option></select>
       </label>
       <label class="check" for="c-recordar"><input type="checkbox" id="c-recordar" checked>Recordar mis datos en este celular</label>
+      <label class="check" for="c-promos"><input type="checkbox" id="c-promos">Quiero recibir promociones y avisos de nuevos productos por WhatsApp</label>
       <h3>Tu pedido</h3>
       <p class="err" id="stock-aviso" hidden></p>
       <div class="lines" id="resumen"></div>
       <div class="sum"><span>Total</span><b id="total">$0</b></div>
       <p class="err" id="c-error" hidden></p>
       <a class="btn" id="enviar" href="#" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a>
+      <button type="button" class="btn" id="pagar" hidden>Pagar con tarjeta</button>
+      <p class="small" id="nota-pagar" hidden>Pagas en la página segura de Mercado Pago y regresas aquí. Mi Terruño no ve ni guarda los datos de tu tarjeta.</p>
       <button type="button" class="linkbtn" id="copiar">¿No se abrió WhatsApp? Copia tu pedido</button>
-      <p class="small">Se abre WhatsApp con tu pedido ya escrito. Ahí te confirmamos tu pedido.</p>
+      <p class="small" id="nota-wa">Se abre WhatsApp con tu pedido ya escrito. Ahí te confirmamos tu pedido.</p>
+      <p class="small">Jesús Hernández González (Mi Terruño), con domicilio en Calle Ciudad Juárez 15, Col. Francisco Villa, C.P. 09720, Iztapalapa, CDMX, usará tus datos para registrar, cobrar y entregar tu pedido y atender aclaraciones; con tu consentimiento, también para enviarte promociones. Consulta el <a href="privacidad.html">aviso de privacidad</a>, los <a href="terminos.html">términos de venta</a> y la <a href="reembolsos.html">política de reembolsos</a>.</p>
       <div class="pago" id="pago-wa" hidden></div>
       <button type="button" class="linkbtn" id="sin-wa" aria-expanded="false" aria-controls="caja-correo">¿No usas WhatsApp? Envía tu pedido aquí</button>
       <div class="alt-box" id="caja-correo" hidden>
@@ -228,7 +233,7 @@ textarea{min-height:64px;resize:vertical}
       <h2 id="t-faq">Preguntas frecuentes</h2>
       <div id="faq"></div>
     </section>
-    <p class="foot-note">¿Dudas, comentarios o sugerencias? hola@miterruno.mx · miterruno.mx</p>
+    <p class="foot-note">¿Dudas, comentarios o sugerencias? hola@miterruno.mx · miterruno.mx<br><a href="terminos.html">Términos de venta</a> · <a href="reembolsos.html">Cancelaciones y reembolsos</a> · <a href="privacidad.html">Aviso de privacidad</a></p>
   </div>
   <div class="dock" id="dock" hidden>
     <div class="wrap">
@@ -243,6 +248,7 @@ textarea{min-height:64px;resize:vertical}
 {
 /* ---------- Configuración (archivo del proyecto, 1-dic-2026) ---------- */
 const WHATSAPP = "525522611909";           // numero de WhatsApp Business con lada pais, solo digitos. Ej. 5215512345678
+const PAGO_EN_LINEA = true;     // tarjeta: cobro inmediato con Mercado Pago (funciones /api/crear-pago y /api/aviso-pago). false = liga manual
 const HORA_CORTE = 18;           // después de las 6 pm (hora de CDMX) ya no se ofrece el mismo día
 const PRIMERA_ENTREGA = "";     // "AAAA-MM-DD": primer dia con producto disponible; vacio = desde hoy
 const ENVIO = 99;               // envio cuando no hay combo
@@ -427,6 +433,7 @@ try {
   if(g) CAMPOS.forEach(k => { if(g[k] != null && $("c-" + k)) $("c-" + k).value = g[k]; });
 } catch {}
 if(!zonaActual()) $("c-alc").value = "";   // alcaldía guardada que ya no está en la lista de zonas
+if($("c-pago").selectedIndex < 0) $("c-pago").selectedIndex = 0;   // forma de pago guardada con un nombre anterior
 function guardarDatos(){
   try {
     if($("c-recordar").checked) localStorage.setItem("mt-datos", JSON.stringify(Object.fromEntries(CAMPOS.map(k => [k, $("c-" + k).value]))));
@@ -447,6 +454,7 @@ function mensaje(){
   if(v("c-recibe")) l.push("Recibe: " + v("c-recibe"));
   if(v("c-telrecibe")) l.push("Celular de quien recibe: " + v("c-telrecibe"));
   l.push("Pago: " + $("c-pago").value);
+  if($("c-promos").checked) l.push("Acepta promociones: sí");
   const avisoCP = revisarCP();
   if(avisoCP) l.push("⚠ Revisar: " + avisoCP);
   return l.join("\n");
@@ -471,6 +479,11 @@ function pintarCliente(){
   n.textContent = c.cotizar ? "Tu zona está fuera de nuestra lista: te escribimos con el costo del envío antes de que pagues."
     : c.cargoZona ? "En tu zona se suman " + pesos(c.cargoZona) + " de envío." : "";
   $("dock").hidden = !c.piezas;
+  const linea = enLinea(c);
+  ["enviar","copiar","nota-wa","sin-wa"].forEach(id => $(id).hidden = linea);
+  if(linea) $("caja-correo").hidden = true;
+  $("pagar").hidden = !linea; $("nota-pagar").hidden = !linea;
+  if(!pagando) $("pagar").textContent = "Pagar " + pesos(c.total) + " con tarjeta";
   $("enviar").href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(mensaje());
 }
 /* Código postal de la CDMX: los dos primeros dígitos dicen la alcaldía (01 Álvaro Obregón … 16 Xochimilco). */
@@ -541,6 +554,46 @@ $("copiar").addEventListener("click", async () => {
   catch { $("copiar").textContent = "No se pudo copiar; usa el botón de WhatsApp"; }
   setTimeout(() => $("copiar").textContent = "¿No se abrió WhatsApp? Copia tu pedido", 3500);
 });
+/* ---------- Pago con tarjeta en la página (Mercado Pago Checkout Pro, funciones de Netlify) ---------- */
+let pagando = false;
+function enLinea(c){ return PAGO_EN_LINEA && /tarjeta|mercado/i.test($("c-pago").value) && !c.cotizar; }
+$("pagar").addEventListener("click", async () => {
+  pintarCliente();
+  if(pagando || !intentar()) return;
+  guardarDatos();
+  const enNetlify = /(^|\.)miterruno\.mx$|netlify\.app$/.test(location.hostname);
+  if(!enNetlify){ $("c-error").hidden = false; $("c-error").textContent = "Vista previa: el pago con tarjeta solo funciona en miterruno.mx."; return; }
+  pagando = true; $("pagar").disabled = true; $("pagar").textContent = "Abriendo Mercado Pago…";
+  const datos = Object.fromEntries(["nombre","tel","calle","int","col","cp","ref","recibe","telrecibe","hora"].map(k => [k, v("c-" + k)]));
+  datos.dia = $("c-dia").value; datos.promos = $("c-promos").checked;
+  try {
+    const r = await fetch("/api/crear-pago", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({items: carrito, zona: $("c-alc").value, datos, mensaje: mensaje()})});
+    const j = await r.json().catch(() => ({}));
+    if(!r.ok || !j.url) throw new Error(j.error || "No pudimos abrir el pago.");
+    location.href = j.url;
+  } catch (e) {
+    $("c-error").hidden = false; $("c-error").textContent = (e.message || "No pudimos abrir el pago.") + " Si sigue fallando, elige transferencia o escríbenos por WhatsApp.";
+    pagando = false; $("pagar").disabled = false; pintarCliente();
+  }
+});
+/* Regreso desde Mercado Pago: ?pago=ok|pendiente|error&ref=MT-… */
+(() => {
+  const q = new URLSearchParams(location.search), estado = q.get("pago"), ref = (q.get("ref") || "").replace(/[^A-Z0-9-]/gi, "");
+  if(!estado) return;
+  const caja = $("resultado-pago");
+  const textos = {
+    ok: ["¡Pago recibido, gracias!", "Tu pedido " + ref + " está confirmado. Te escribimos por WhatsApp cuando salga, con el enlace para seguir al repartidor."],
+    pendiente: ["Tu pago está en revisión", "Mercado Pago está procesando tu pago del pedido " + ref + ". En cuanto se apruebe te avisamos por WhatsApp; no tienes que hacer nada más."],
+    error: ["No se completó el pago", "No se hizo ningún cargo. Puedes intentarlo de nuevo, elegir transferencia o escribirnos por WhatsApp."]
+  }[estado];
+  if(!textos) return;
+  caja.innerHTML = `<h2>${esc(textos[0])}</h2><p class="small">${esc(textos[1])}</p>`;
+  caja.hidden = false;
+  history.replaceState(null, "", location.pathname);
+  caja.scrollIntoView({block:"start"});
+})();
+
 pintarCliente();
 leerDisponibilidad();
 setInterval(leerDisponibilidad, 3*60*1000);
