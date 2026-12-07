@@ -134,6 +134,7 @@ textarea{min-height:64px;resize:vertical}
 </head>
 <body>
 <form name="pedido" data-netlify="true" netlify-honeypot="bot-field" hidden><input type="hidden" name="subject" data-remove-prefix value="Nuevo pedido Mi Terruño (sin WhatsApp)"><input name="bot-field"><input name="nombre"><input name="email"><input name="telefono"><input name="entrega"><input name="total"><textarea name="pedido"></textarea></form>
+<form name="sugerencia" data-netlify="true" netlify-honeypot="bot-field" hidden><input type="hidden" name="subject" data-remove-prefix value="Sugerencia de producto Mi Terruño"><input name="bot-field"><textarea name="sugerencia"></textarea><input name="nombre"><input name="celular"></form>
 <header class="top">
   <div class="wrap">
     <div class="bar">
@@ -154,7 +155,7 @@ textarea{min-height:64px;resize:vertical}
     <p class="small">Fotos ilustrativas, ya servido. La salsa y los utensilios no se incluyen.</p>
     <section class="panel" aria-labelledby="t-extras">
       <h3 id="t-extras">Agrega a tu caja</h3>
-      <p class="small">Van en la misma caja de tu combo, sin envío extra. Sin combo, el envío cuesta $99.</p>
+      <p class="small">Van en la misma caja de tu combo, sin envío extra. Sin combo, el envío cuesta $99 (más el cargo de tu zona, si aplica).</p>
       <div id="extras"></div>
     </section>
 
@@ -177,7 +178,8 @@ textarea{min-height:64px;resize:vertical}
         <label for="c-col">Colonia<input id="c-col" required></label>
         <label for="c-cp">Código postal<input id="c-cp" inputmode="numeric" autocomplete="postal-code" maxlength="5" required></label>
       </div>
-      <label for="c-alc">Alcaldía o municipio<select id="c-alc"></select></label>
+      <label for="c-alc">Alcaldía <small>El cargo de envío de tu zona se suma solo</small><select id="c-alc" required></select></label>
+      <p class="small" id="zona-nota" hidden></p>
       <label for="c-ref">Referencias para el repartidor <small>Entre calles, color de fachada, caseta. Opcional</small><textarea id="c-ref"></textarea></label>
       <div class="row2">
         <label for="c-recibe">¿Quién recibe? <small>Si no eres tú. Opcional</small><input id="c-recibe"></label>
@@ -205,6 +207,19 @@ textarea{min-height:64px;resize:vertical}
         <div class="pago" id="pago-correo" hidden></div>
       </div>
     </form>
+
+    <section class="panel" aria-labelledby="t-sug">
+      <h2 id="t-sug">¿Qué otro producto te gustaría en la puerta de tu casa?</h2>
+      <p class="small">Cuéntanos qué extrañas de tu tierra. Con tus ideas elegimos los siguientes productos.</p>
+      <label for="s-texto">Tu sugerencia<textarea id="s-texto" maxlength="500" placeholder="Ej. nuez, carne seca, machaca, dulces…"></textarea></label>
+      <div class="row2">
+        <label for="s-nombre">Nombre <small>Opcional</small><input id="s-nombre" autocomplete="name"></label>
+        <label for="s-cel">Celular <small>Opcional, por si te avisamos cuando llegue</small><input id="s-cel" type="tel" inputmode="tel" autocomplete="tel"></label>
+      </div>
+      <p class="err" id="s-error" hidden></p>
+      <button type="button" class="btn" id="s-enviar">Enviar sugerencia</button>
+      <p class="ok" id="s-ok" hidden></p>
+    </section>
 
     <section class="panel faq" aria-labelledby="t-faq">
       <h2 id="t-faq">Preguntas frecuentes</h2>
@@ -236,7 +251,33 @@ const BANCO = "Scotiabank", CLABE = "044180256059781123", TITULAR = "Jesús Hern
 /* Hoja de Google "Mi Terruño – Disponibilidad": columna A insumo (queso, asadero, tortillas), columna B hay (sí/no).
    Debe estar compartida como "Cualquier persona con el enlace: Lector". Si no se puede leer, todo se muestra disponible. */
 const HOJA_DISPONIBILIDAD = "1JUSIIYvCYsrsvxUiFLSrsuxm16Un_YUVO_EoDdIAz4o";
-const ALCALDIAS = ["Álvaro Obregón","Azcapotzalco","Benito Juárez","Coyoacán","Cuajimalpa","Cuauhtémoc","Gustavo A. Madero","Iztacalco","Iztapalapa","La Magdalena Contreras","Miguel Hidalgo","Milpa Alta","Tláhuac","Tlalpan","Venustiano Carranza","Xochimilco","Estado de México (zona conurbada)"];
+/* Zonas de envío (definidas 7-dic-2026 con cotizaciones de Lalamove; ver claude/Zonas_Envio.md).
+   cargo: lo que se suma al envío. 0 = incluido en combos. null = fuera de lista, se cotiza por WhatsApp. */
+const OTRA_ZONA = "Estado de México u otra zona";
+const ZONAS = [
+  {n:"Álvaro Obregón", cargo:50},
+  {n:"Azcapotzalco", cargo:50},
+  {n:"Benito Juárez", cargo:0},
+  {n:"Coyoacán", cargo:0},
+  {n:"Cuajimalpa (Santa Fe y centro)", cargo:50},
+  {n:"Cuajimalpa – San Lorenzo Acopilco y pueblos altos", cargo:100},
+  {n:"Cuauhtémoc", cargo:0},
+  {n:"Gustavo A. Madero (excepto Cuautepec)", cargo:0},
+  {n:"Gustavo A. Madero – Cuautepec", cargo:100},
+  {n:"Iztacalco", cargo:0},
+  {n:"Iztapalapa", cargo:0},
+  {n:"La Magdalena Contreras", cargo:50},
+  {n:"Miguel Hidalgo", cargo:0},
+  {n:"Milpa Alta", cargo:50},
+  {n:"Tláhuac (excepto Mixquic y pueblos del oriente)", cargo:0},
+  {n:"Tláhuac – Mixquic y pueblos del oriente", cargo:50},
+  {n:"Tlalpan (excepto Ajusco y pueblos del sur)", cargo:0},
+  {n:"Tlalpan – Ajusco, Topilejo y pueblos del sur", cargo:50},
+  {n:"Venustiano Carranza", cargo:0},
+  {n:"Xochimilco", cargo:50},
+  {n:OTRA_ZONA, cargo:null}
+];
+const zonaDe = nombre => ZONAS.find(z => z.n === nombre);
 
 /* ---------- Fotos de producto (generadas con IA, sin marcas) ---------- */
 const FOTOS = {mt:"mt.jpg", q:"q.jpg", xa:"xa.jpg", xt:"xt.jpg", xq:"xq.jpg"};
@@ -259,9 +300,9 @@ const FAQ = [
   ["¿Son quesos 100% de leche?","Sí. Pampas es queso menonita 100% leche. El asadero La Vaquita está hecho con leche de vaca entera pasteurizada, sal, enzimas y natamicina, según su etiqueta."],
   ["¿Cómo llega fresco?","Viaja refrigerado desde Cuauhtémoc, se guarda en refrigeración y te lo entregamos en una caja con forro térmico y geles fríos. Al recibirlo, guárdalo en el refrigerador."],
   ["¿Qué días entregan y cuánto tarda?","Entregamos de martes a viernes. Si pides antes de las 6 pm, tu pedido llega en menos de 2 horas a partir de que confirmamos tu pago o de la hora que programes. Si pides después de las 6 pm, te lo entregamos el siguiente día de entrega, a la hora que elijas. Te avisamos cuando sale tu pedido."],
-  ["¿A qué zonas entregan?","A toda la Ciudad de México. Si tu dirección queda lejos o en el Estado de México, te confirmamos por WhatsApp antes de cobrar si hay algún cargo extra."],
+  ["¿A qué zonas entregan?","A toda la Ciudad de México. En los combos, el envío va incluido en Benito Juárez, Coyoacán, Cuauhtémoc, Gustavo A. Madero (excepto Cuautepec), Iztacalco, Iztapalapa, Miguel Hidalgo, Tláhuac (excepto Mixquic y pueblos del oriente), Tlalpan (excepto Ajusco y pueblos del sur) y Venustiano Carranza. En Álvaro Obregón, Azcapotzalco, Cuajimalpa (Santa Fe y centro), La Magdalena Contreras, Milpa Alta, Xochimilco, Mixquic y el sur de Tlalpan se suman $50 de envío. En Cuautepec y en San Lorenzo Acopilco y los pueblos altos de Cuajimalpa se suman $100. Al elegir tu alcaldía, el cargo se suma solo a tu total. ¿Estás en el Estado de México u otra zona? Escríbenos por WhatsApp y te cotizamos el envío."],
   ["¿Cómo pago?","Por transferencia o con tarjeta de débito o crédito mediante una liga de Mercado Pago. Al enviar tu pedido te mostramos los datos para transferir; haz tu pago cuando te confirmemos el pedido. Si eliges tarjeta, te mandamos la liga de Mercado Pago al confirmar."],
-  ["¿El envío tiene costo?","En los combos el envío ya está incluido. Si pides solo productos sueltos, sin combo, el envío cuesta $99."],
+  ["¿El envío tiene costo?","En los combos el envío va incluido en la mayor parte de la Ciudad de México; en algunas zonas se suman $50 o $100 (revisa la pregunta de zonas). Si pides solo productos sueltos, sin combo, el envío cuesta $99 más el cargo de tu zona, si aplica."],
   ["¿Por qué dice “unidades limitadas”?","Traemos el producto desde Chihuahua cada semana según los pedidos apartados. Si apartas con tiempo, aseguras tu caja en el siguiente viaje."],
   ["¿Cómo conservo el queso, el asadero y las tortillas?","Todo llega empacado al vacío: el queso, el asadero y también las tortillas. Guárdalos en el refrigerador y, ya abiertos, bien tapados. Las tortillas llegan refrigeradas, no congeladas; si no las vas a usar pronto, puedes congelarlas."],
   ["¿Necesito crear una cuenta?","No. Pides como invitado y, si quieres, la app recuerda tus datos en tu celular para el siguiente pedido."],
@@ -283,7 +324,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 const v = id => $(id).value.trim();
 const digitos = s => String(s || "").replace(/\D/g, "");
 
-function calcular(items){
+function calcular(items, zona){
   const r = {sub:0, costo:0, combos:0, piezas:0, kg:0, asa:0, doc:0};
   PRODUCTOS.forEach(p => {
     const n = Number(items[p.id]) || 0; if(!n) return;
@@ -291,7 +332,10 @@ function calcular(items){
     r.kg += n*p.kg; r.asa += n*p.asa; r.doc += n*p.doc;
     if(p.tipo === "combo") r.combos += n;
   });
-  r.envio = (r.combos === 0 && r.piezas > 0) ? ENVIO : 0;
+  r.zona = zona || null;                                         // sin zona elegida todavía
+  r.cotizar = !!(zona && zona.cargo === null);                   // fuera de lista: envío por cotizar
+  r.cargoZona = (zona && zona.cargo) || 0;
+  r.envio = r.piezas ? ((r.combos === 0 ? ENVIO : 0) + r.cargoZona) : 0;
   r.total = r.sub + r.envio;
   r.util = r.piezas ? r.total - r.costo - Math.max(1, r.combos)*CAJA - LALAMOVE : 0;
   return r;
@@ -313,7 +357,7 @@ $("combos").innerHTML = PRODUCTOS.filter(p => p.tipo === "combo").map(p => `
   <article class="combo" data-prod="${p.id}"><div class="pic">${foto(p.id, p.nombre, false)}</div><div class="in">
     <div class="head"><h2>${esc(p.nombre)}</h2><div class="tag">${pesos(p.precio)}</div></div>
     <ul>${p.contenido.map(c => `<li>${esc(c)}</li>`).join("")}</ul>
-    <div class="foot"><p class="small">${esc(p.nota)}<br>Envío incluido.</p><span class="agotado" hidden>Agotado</span>${stepper(p.id, p.nombre)}</div>
+    <div class="foot"><p class="small">${esc(p.nota)}<br>Envío incluido en la mayor parte de la CDMX.</p><span class="agotado" hidden>Agotado</span>${stepper(p.id, p.nombre)}</div>
   </div></article>`).join("");
 $("extras").innerHTML = PRODUCTOS.filter(p => p.tipo === "extra").map(p => `
   <div class="extra" data-prod="${p.id}"><div class="thumb">${foto(p.id, p.nombre, true)}</div><div><b>${esc(p.nombre)}</b><span class="p">${pesos(p.precio)}</span> <span class="agotado" hidden>Agotado</span></div>${stepper(p.id, p.nombre)}</div>`).join("");
@@ -354,8 +398,11 @@ document.querySelectorAll(".step button").forEach(b => b.addEventListener("click
   const id = b.dataset.id; carrito[id] = Math.min(20, Math.max(0, carrito[id] + Number(b.dataset.d))); pintarCliente();
 }));
 $("faq").innerHTML = FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
-$("c-alc").innerHTML = ALCALDIAS.map(a => `<option>${esc(a)}</option>`).join("");
-$("c-alc").value = "Cuauhtémoc";
+const etiquetaZona = z => z.cargo === null ? z.n + " · te cotizamos el envío" : z.cargo ? z.n + " · +" + pesos(z.cargo) + " de envío" : z.n;
+$("c-alc").innerHTML = `<option value="">Elige tu alcaldía</option>` + ZONAS.map(z => `<option value="${esc(z.n)}">${esc(etiquetaZona(z))}</option>`).join("");
+const zonaActual = () => zonaDe($("c-alc").value);
+const calc = () => calcular(carrito, zonaActual());
+const totalTexto = c => c.cotizar ? pesos(c.total) + " + envío por cotizar" : pesos(c.total);
 
 function ahoraCDMX(){
   const p = {}; new Intl.DateTimeFormat("en-CA",{timeZone:"America/Mexico_City",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).forEach(x => p[x.type] = x.value);
@@ -376,6 +423,7 @@ try {
   const g = JSON.parse(localStorage.getItem("mt-datos") || "null");
   if(g) CAMPOS.forEach(k => { if(g[k] != null && $("c-" + k)) $("c-" + k).value = g[k]; });
 } catch {}
+if(!zonaActual()) $("c-alc").value = "";   // alcaldía guardada que ya no está en la lista de zonas
 function guardarDatos(){
   try {
     if($("c-recordar").checked) localStorage.setItem("mt-datos", JSON.stringify(Object.fromEntries(CAMPOS.map(k => [k, $("c-" + k).value]))));
@@ -383,51 +431,64 @@ function guardarDatos(){
   } catch {}
 }
 function mensaje(){
-  const c = calcular(carrito), d = deYmd($("c-dia").value), l = ["*Pedido Mi Terruño*"];
+  const c = calc(), d = deYmd($("c-dia").value), l = ["*Pedido Mi Terruño*"];
   PRODUCTOS.forEach(p => { if(carrito[p.id]) l.push(p.nombre + ": " + carrito[p.id]); });
-  if(c.envio) l.push("Envío: " + pesos(c.envio));
-  l.push("Total: " + pesos(c.total) + " MXN", "Nombre: " + v("c-nombre"), "Teléfono: " + v("c-tel"), "Entrega: " + DIAS[d.getDay()] + " " + dmy(d));
+  if(c.cotizar) l.push("Envío: por cotizar (otra zona)" + (c.envio ? ", más " + pesos(c.envio) + " de envío sin combo" : ""));
+  else if(c.envio) l.push("Envío: " + pesos(c.envio) + (!c.cargoZona ? "" : c.combos ? " (cargo de zona)" : " (incluye " + pesos(c.cargoZona) + " de zona)"));
+  l.push("Total: " + totalTexto(c) + " MXN", "Nombre: " + v("c-nombre"), "Teléfono: " + v("c-tel"), "Entrega: " + DIAS[d.getDay()] + " " + dmy(d));
   if(v("c-hora")) l.push("Hora: " + v("c-hora"));
   l.push("Dirección: " + v("c-calle"));
   if(v("c-int")) l.push("Interior: " + v("c-int"));
-  l.push("Colonia: " + v("c-col"), "CP: " + v("c-cp"), "Alcaldía: " + $("c-alc").value);
+  l.push("Colonia: " + v("c-col"), "CP: " + v("c-cp"), "Alcaldía: " + ($("c-alc").value || "(sin elegir)"));
   if(v("c-ref")) l.push("Referencias: " + v("c-ref").replace(/\n+/g, " "));
   if(v("c-recibe")) l.push("Recibe: " + v("c-recibe"));
   if(v("c-telrecibe")) l.push("Celular de quien recibe: " + v("c-telrecibe"));
   l.push("Pago: " + $("c-pago").value);
   return l.join("\n");
 }
+function textoEnvio(c){
+  if(c.cotizar) return c.envio ? pesos(c.envio) + " + por cotizar" : "Por cotizar";
+  if(!c.zona) return c.combos ? "Según tu alcaldía" : "Desde " + pesos(c.envio);
+  return c.envio ? pesos(c.envio) : "Incluido";
+}
 function pintarCliente(){
-  const c = calcular(carrito);
+  const c = calc();
   PRODUCTOS.forEach(p => { $("n-" + p.id).textContent = carrito[p.id]; });
   const filas = PRODUCTOS.filter(p => carrito[p.id]).map(p =>
     `<div class="line"><span>${carrito[p.id]} × ${esc(p.nombre)}</span><span>${pesos(carrito[p.id]*p.precio)}</span></div>`);
-  if(c.piezas) filas.push(`<div class="line"><span>Envío</span><span>${c.envio ? pesos(c.envio) : "Incluido"}</span></div>`);
+  if(c.piezas) filas.push(`<div class="line"><span>Envío${c.zona && c.cargoZona ? " (" + esc(c.zona.n) + ")" : ""}</span><span>${textoEnvio(c)}</span></div>`);
   $("resumen").innerHTML = filas.join("") || `<p class="small">Elige al menos un combo o un producto.</p>`;
-  $("total").textContent = pesos(c.total);
+  $("total").textContent = totalTexto(c);
   $("d-total").textContent = pesos(c.total);
-  $("d-items").textContent = c.piezas ? (c.envio ? "+ envío $99" : "Envío incluido") : "";
+  $("d-items").textContent = !c.piezas ? "" : c.cotizar ? "+ envío por cotizar" : !c.zona ? (c.combos ? "Envío según tu alcaldía" : "+ envío desde $99") : c.envio ? "+ envío " + pesos(c.envio) : "Envío incluido";
+  const n = $("zona-nota");
+  n.hidden = !c.zona || (!c.cotizar && !c.cargoZona);
+  n.textContent = c.cotizar ? "Tu zona está fuera de nuestra lista: te escribimos con el costo del envío antes de que pagues."
+    : c.cargoZona ? "En tu zona se suman " + pesos(c.cargoZona) + " de envío." : "";
   $("dock").hidden = !c.piezas;
   $("enviar").href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(mensaje());
 }
 function validarCliente(){
   const f = [];
-  if(!calcular(carrito).piezas) f.push("al menos un producto");
+  if(!calc().piezas) f.push("al menos un producto");
   if(PRODUCTOS.some(p => carrito[p.id] && agotado(p))) f.push("quitar los productos agotados");
   if(!v("c-nombre")) f.push("tu nombre");
   if(digitos(v("c-tel")).length < 10) f.push("tu celular a 10 dígitos");
   if(!v("c-calle")) f.push("calle y número");
   if(!v("c-col")) f.push("colonia");
   if(!/^\d{5}$/.test(v("c-cp"))) f.push("código postal de 5 dígitos");
+  if(!zonaActual()) f.push("tu alcaldía");
   $("c-error").hidden = !f.length; $("c-error").textContent = f.length ? "Falta: " + f.join(", ") + "." : "";
   return !f.length;
 }
 $("form-pedido").addEventListener("input", () => { pintarCliente(); if(!$("c-error").hidden) validarCliente(); });
 $("form-pedido").addEventListener("submit", e => e.preventDefault());
-function mostrarPago(caja, total, via){
+function mostrarPago(caja, total, via, cotizar){
   const tarjeta = /tarjeta|mercado/i.test($("c-pago").value);
   const comprobante = via === "wa" ? "por este mismo WhatsApp" : "a hola@miterruno.mx";
-  caja.innerHTML = tarjeta
+  caja.innerHTML = cotizar
+    ? `<p><b>Te cotizamos el envío</b></p><p>Tu dirección está fuera de nuestra lista de zonas. Te escribimos con el costo del envío y el total antes de que pagues.</p>`
+    : tarjeta
     ? `<p><b>Pago con tarjeta</b></p><p>Al confirmar tu pedido te mandamos la liga de Mercado Pago por ${pesos(total)}.</p>`
     : `<p><b>Datos para tu transferencia</b></p>
        <p>Banco: ${esc(BANCO)}<br>Titular: ${esc(TITULAR)}<br>Monto: <b>${pesos(total)}</b></p>
@@ -443,7 +504,7 @@ function mostrarPago(caja, total, via){
 $("enviar").addEventListener("click", e => {
   pintarCliente();
   if(!validarCliente()){ e.preventDefault(); return; }
-  guardarDatos(); mostrarPago($("pago-wa"), calcular(carrito).total, "wa");
+  guardarDatos(); const c = calc(); mostrarPago($("pago-wa"), c.total, "wa", c.cotizar);
 });
 $("d-ir").addEventListener("click", e => { e.preventDefault(); $("form-pedido").scrollIntoView({behavior:"smooth"}); setTimeout(() => $("c-nombre").focus({preventScroll:true}), 400); });
 $("copiar").addEventListener("click", async () => {
@@ -471,15 +532,15 @@ $("enviar-correo").addEventListener("click", async () => {
   const email = $("c-email").value.trim();
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ err.hidden = false; err.textContent = "Escribe un correo válido."; return; }
   err.hidden = true;
-  const c = calcular(carrito), d = deYmd($("c-dia").value);
-  const subject = "Nuevo pedido Mi Terruño (sin WhatsApp) – " + v("c-nombre") + " – " + pesos(c.total) + " – " + DIAS[d.getDay()].slice(0,3) + " " + dmy(d).slice(0,5);
+  const c = calc(), d = deYmd($("c-dia").value);
+  const subject = "Nuevo pedido Mi Terruño (sin WhatsApp) – " + v("c-nombre") + " – " + totalTexto(c) + " – " + DIAS[d.getDay()].slice(0,3) + " " + dmy(d).slice(0,5);
   const datos = {"form-name":"pedido", "bot-field":"", subject, nombre: v("c-nombre"), email, telefono: v("c-tel"),
-    entrega: DIAS[d.getDay()] + " " + dmy(d), total: pesos(c.total), pedido: mensaje()};
+    entrega: DIAS[d.getDay()] + " " + dmy(d), total: totalTexto(c), pedido: mensaje()};
   const enNetlify = /(^|\.)miterruno\.mx$|netlify\.app$/.test(location.hostname);
   const listo = () => {
     guardarDatos();
     ok.hidden = false; ok.textContent = "¡Pedido recibido! Te escribiremos a " + email + " para confirmarlo.";
-    mostrarPago($("pago-correo"), c.total, "correo");
+    mostrarPago($("pago-correo"), c.total, "correo", c.cotizar);
     Object.keys(carrito).forEach(k => carrito[k] = 0);   // vaciar el carrito para no mandar el pedido dos veces
     pintarCliente();
   };
@@ -493,6 +554,26 @@ $("enviar-correo").addEventListener("click", async () => {
     err.hidden = false; err.textContent = "No se pudo enviar. Intenta de nuevo o escríbenos a hola@miterruno.mx.";
   }
   $("enviar-correo").disabled = false; $("enviar-correo").textContent = "Enviar pedido";
+});
+
+/* ---------- Sugerencias de producto: formulario de Netlify "sugerencia" ---------- */
+$("s-enviar").addEventListener("click", async () => {
+  const err = $("s-error"), ok = $("s-ok"), texto = v("s-texto");
+  ok.hidden = true;
+  if(texto.length < 3){ err.hidden = false; err.textContent = "Escribe qué producto te gustaría."; return; }
+  err.hidden = true;
+  const datos = {"form-name":"sugerencia", "bot-field":"", subject:"Sugerencia de producto Mi Terruño", sugerencia: texto, nombre: v("s-nombre"), celular: v("s-cel")};
+  const listo = () => { ok.hidden = false; ok.textContent = "¡Gracias! Recibimos tu sugerencia."; $("s-texto").value = ""; };
+  if(!/(^|\.)miterruno\.mx$|netlify\.app$/.test(location.hostname)){ listo(); ok.textContent = "Vista previa (no se envió): " + ok.textContent; return; }
+  $("s-enviar").disabled = true; $("s-enviar").textContent = "Enviando…";
+  try {
+    const r = await fetch("/", {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body: new URLSearchParams(datos).toString()});
+    if(!r.ok) throw new Error(r.status);
+    listo();
+  } catch {
+    err.hidden = false; err.textContent = "No se pudo enviar. Intenta de nuevo o escríbenos a hola@miterruno.mx.";
+  }
+  $("s-enviar").disabled = false; $("s-enviar").textContent = "Enviar sugerencia";
 });
 
 }
