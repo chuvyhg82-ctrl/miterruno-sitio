@@ -90,6 +90,8 @@ textarea{min-height:64px;resize:vertical}
 .linkbtn{align-self:center;min-height:44px;padding:8px 12px;background:none;border:0;color:var(--ink);font:600 15px var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .btn.mini{font-size:14px;padding:8px 12px;border-radius:9px}
 .err{color:var(--bad);font-weight:600;font-size:14px;margin:0}
+[aria-invalid=true]{border-color:var(--bad);border-width:2px}
+.aviso{color:var(--warn);font-weight:600;font-size:14px;margin:0}
 .pago{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;font-size:15px}
 .pago p{margin:0}
 .pago .clabe{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -171,7 +173,7 @@ textarea{min-height:64px;resize:vertical}
         <label for="c-hora">Hora que te acomoda <small>Opcional</small><input id="c-hora" placeholder="Ej. después de las 4 pm"></label>
       </div>
       <div class="row2">
-        <label for="c-calle">Calle y número<input id="c-calle" autocomplete="address-line1" required></label>
+        <label for="c-calle">Calle y número <small>Ej. Av. Guerrero 125 (si no tiene número, escribe S/N)</small><input id="c-calle" autocomplete="address-line1" required></label>
         <label for="c-int">Interior o depto. <small>Opcional</small><input id="c-int" autocomplete="address-line2"></label>
       </div>
       <div class="row2">
@@ -180,6 +182,7 @@ textarea{min-height:64px;resize:vertical}
       </div>
       <label for="c-alc">Alcaldía <small>El cargo de envío de tu zona se suma solo</small><select id="c-alc" required></select></label>
       <p class="small" id="zona-nota" hidden></p>
+      <p class="aviso" id="cp-aviso" hidden></p>
       <label for="c-ref">Referencias para el repartidor <small>Entre calles, color de fachada, caseta. Opcional</small><textarea id="c-ref"></textarea></label>
       <div class="row2">
         <label for="c-recibe">¿Quién recibe? <small>Si no eres tú. Opcional</small><input id="c-recibe"></label>
@@ -444,6 +447,8 @@ function mensaje(){
   if(v("c-recibe")) l.push("Recibe: " + v("c-recibe"));
   if(v("c-telrecibe")) l.push("Celular de quien recibe: " + v("c-telrecibe"));
   l.push("Pago: " + $("c-pago").value);
+  const avisoCP = revisarCP();
+  if(avisoCP) l.push("⚠ Revisar: " + avisoCP);
   return l.join("\n");
 }
 function textoEnvio(c){
@@ -468,20 +473,42 @@ function pintarCliente(){
   $("dock").hidden = !c.piezas;
   $("enviar").href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(mensaje());
 }
+/* Código postal de la CDMX: los dos primeros dígitos dicen la alcaldía (01 Álvaro Obregón … 16 Xochimilco). */
+const CP_ALCALDIA = {"01":"Álvaro Obregón","02":"Azcapotzalco","03":"Benito Juárez","04":"Coyoacán","05":"Cuajimalpa","06":"Cuauhtémoc","07":"Gustavo A. Madero","08":"Iztacalco","09":"Iztapalapa","10":"La Magdalena Contreras","11":"Miguel Hidalgo","12":"Milpa Alta","13":"Tláhuac","14":"Tlalpan","15":"Venustiano Carranza","16":"Xochimilco"};
+const calleValida = s => s.length >= 5 && /[a-záéíóúñ]/i.test(s) && (/\d/.test(s) || /\bs\s*\/\s*n\b|sin\s+n[uú]m/i.test(s));
+/* Aviso (no bloquea): el CP no coincide con la alcaldía elegida, que es la que define el cargo de envío. */
+function revisarCP(){
+  const cp = v("c-cp"), z = zonaActual(), a = $("cp-aviso");
+  let msg = "";
+  if(/^\d{5}$/.test(cp) && z && z.cargo !== null){
+    const alc = CP_ALCALDIA[cp.slice(0,2)];
+    if(!alc) msg = "Tu código postal " + cp + " no es de la Ciudad de México. Revísalo o elige “" + OTRA_ZONA + "”.";
+    else if(!z.n.startsWith(alc)) msg = "Tu código postal " + cp + " es de " + alc + ", pero elegiste " + z.n + ". Revisa tu alcaldía: de ella depende el costo de envío.";
+  }
+  a.hidden = !msg; a.textContent = msg;
+  return msg;
+}
 function validarCliente(){
-  const f = [];
-  if(!calc().piezas) f.push("al menos un producto");
-  if(PRODUCTOS.some(p => carrito[p.id] && agotado(p))) f.push("quitar los productos agotados");
-  if(!v("c-nombre")) f.push("tu nombre");
-  if(digitos(v("c-tel")).length < 10) f.push("tu celular a 10 dígitos");
-  if(!v("c-calle")) f.push("calle y número");
-  if(!v("c-col")) f.push("colonia");
-  if(!/^\d{5}$/.test(v("c-cp"))) f.push("código postal de 5 dígitos");
-  if(!zonaActual()) f.push("tu alcaldía");
+  const f = [], malos = [];
+  const falta = (texto, id) => { f.push(texto); if(id) malos.push(id); };
+  if(!calc().piezas) falta("al menos un producto");
+  if(PRODUCTOS.some(p => carrito[p.id] && agotado(p))) falta("quitar los productos agotados");
+  if(v("c-nombre").length < 2) falta("tu nombre", "c-nombre");
+  if(digitos(v("c-tel")).length !== 10) falta("tu celular a 10 dígitos", "c-tel");
+  if(!v("c-calle")) falta("calle y número", "c-calle");
+  else if(!calleValida(v("c-calle"))) falta("el número de tu calle (o S/N si no tiene)", "c-calle");
+  if(v("c-col").length < 3) falta("colonia", "c-col");
+  if(!/^\d{5}$/.test(v("c-cp"))) falta("código postal de 5 dígitos", "c-cp");
+  if(!zonaActual()) falta("tu alcaldía", "c-alc");
+  if(v("c-telrecibe") && digitos(v("c-telrecibe")).length !== 10) falta("el celular de quien recibe a 10 dígitos", "c-telrecibe");
+  ["c-nombre","c-tel","c-calle","c-col","c-cp","c-alc","c-telrecibe"].forEach(id => $(id).setAttribute("aria-invalid", String(malos.includes(id))));
   $("c-error").hidden = !f.length; $("c-error").textContent = f.length ? "Falta: " + f.join(", ") + "." : "";
+  if(malos.length && validando) $(malos[0]).focus();
   return !f.length;
 }
-$("form-pedido").addEventListener("input", () => { pintarCliente(); if(!$("c-error").hidden) validarCliente(); });
+let validando = false;   // solo se mueve el cursor al primer dato que falta cuando el cliente intenta enviar
+$("form-pedido").addEventListener("input", () => { pintarCliente(); revisarCP(); if(!$("c-error").hidden) validarCliente(); });
+const intentar = () => { validando = true; const ok = validarCliente(); validando = false; return ok; };
 $("form-pedido").addEventListener("submit", e => e.preventDefault());
 function mostrarPago(caja, total, via, cotizar){
   const tarjeta = /tarjeta|mercado/i.test($("c-pago").value);
@@ -503,12 +530,12 @@ function mostrarPago(caja, total, via, cotizar){
 }
 $("enviar").addEventListener("click", e => {
   pintarCliente();
-  if(!validarCliente()){ e.preventDefault(); return; }
+  if(!intentar()){ e.preventDefault(); return; }
   guardarDatos(); const c = calc(); mostrarPago($("pago-wa"), c.total, "wa", c.cotizar);
 });
 $("d-ir").addEventListener("click", e => { e.preventDefault(); $("form-pedido").scrollIntoView({behavior:"smooth"}); setTimeout(() => $("c-nombre").focus({preventScroll:true}), 400); });
 $("copiar").addEventListener("click", async () => {
-  if(!validarCliente()) return;
+  if(!intentar()) return;
   guardarDatos();
   try { await navigator.clipboard.writeText(mensaje()); $("copiar").textContent = "Pedido copiado: pégalo en WhatsApp o en un mensaje directo"; }
   catch { $("copiar").textContent = "No se pudo copiar; usa el botón de WhatsApp"; }
@@ -528,7 +555,7 @@ $("sin-wa").addEventListener("click", () => {
 $("enviar-correo").addEventListener("click", async () => {
   const err = $("e-error"), ok = $("e-ok");
   ok.hidden = true;
-  if(!validarCliente()){ err.hidden = false; err.textContent = "Completa primero los datos de arriba."; return; }
+  if(!intentar()){ err.hidden = false; err.textContent = "Completa primero los datos de arriba."; return; }
   const email = $("c-email").value.trim();
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ err.hidden = false; err.textContent = "Escribe un correo válido."; return; }
   err.hidden = true;
