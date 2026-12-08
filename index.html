@@ -299,6 +299,15 @@ const ENVIO = 99;               // envio cuando no hay combo
    Zona lejana (+$100): $50 desde $699 y gratis desde $1,000. "Otra zona" se sigue cotizando. */
 const ENVIO_GRATIS = 699, LEJANA_GRATIS = 1000, LEJANA_REDUCIDA = 50;
 const CAJAS_MOTO = 3;           // cajas de 24×24×10 que caben en la caja de la moto de Lalamove (40×40×35 cm, 20 kg)
+/* Cajas por pedido (caja actual de 24×24×10, 8-dic-2026): cada combo llena una caja; los extras van en cajas aparte
+   (combo + docena + asadero ya no cabe en una). Se estima por peso: una caja lleva lo de un combo, ~2.3 kg
+   (media barra 1.15 kg, docena 0.55 kg, asadero 0.2 kg). Ajustar cuando lleguen las cajas grandes. */
+const KG_CAJA = 2.3, KG_EXTRA = {xq:1.15, xt:0.55, xa:0.2};
+const cajasDe = items => {
+  let combos = 0, kg = 0;
+  PRODUCTOS.forEach(p => { const n = Number(items[p.id]) || 0; if(p.tipo === "combo") combos += n; else kg += n*(KG_EXTRA[p.id] || 0); });
+  return combos + (kg ? Math.ceil(kg / KG_CAJA - 1e-9) : 0) || 0;
+};
 const CAJA = 41.98;             // caja + sticker + 2 geles + forro
 const LALAMOVE = 75;            // promedio por entrega
 const MIN_KG = 50, MIN_ASA = 80;
@@ -547,7 +556,7 @@ function mensaje(ref){
   l.push("Pago: " + $("c-pago").value);
   if($("c-promos").checked) l.push("Acepta promociones: sí");
   /* Lalamove en moto lleva hasta 40×40×35 cm y 20 kg: caben 3 cajas de 24×24×10 apiladas. Con más, se pide hatchback. */
-  const cajas = Math.max(1, c.combos);
+  const cajas = cajasDe(carrito);
   if(cajas > CAJAS_MOTO) l.push("REVISAR: " + cajas + " cajas, pedir hatchback en Lalamove (la moto lleva hasta " + CAJAS_MOTO + ")");
   const avisoCP = revisarCP();
   if(avisoCP) l.push("REVISAR: " + avisoCP);
