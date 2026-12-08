@@ -173,7 +173,7 @@ dialog.falta .btn{width:100%}
     <p class="small">Fotos ilustrativas, ya servido. La salsa y los utensilios no se incluyen.</p>
     <section class="panel" aria-labelledby="t-extras">
       <h3 id="t-extras">Agrega a tu caja</h3>
-      <p class="small">Van en la misma caja de tu combo, sin envío extra. Sin combo, el envío cuesta $99 (más el cargo de tu zona, si aplica). Envío gratis en compras desde $700.</p>
+      <p class="small">Van en la misma caja de tu combo, sin envío extra. Sin combo, el envío cuesta $99 (más el cargo de tu zona, si aplica). Envío gratis en compras desde $699.</p>
       <div id="extras"></div>
     </section>
 
@@ -295,9 +295,10 @@ const PAGO_EN_LINEA = true;     // tarjeta: cobro inmediato con Mercado Pago (fu
 const HORA_CORTE = 18;           // después de las 6 pm (hora de CDMX) ya no se ofrece el mismo día
 const PRIMERA_ENTREGA = "";     // "AAAA-MM-DD": primer dia con producto disponible; vacio = desde hoy
 const ENVIO = 99;               // envio cuando no hay combo
-/* Envío gratis (decidido 8-dic-2026): desde $700 en productos, envío gratis en zona incluida y extendida, con o sin combo.
-   Zona lejana (+$100): $50 desde $700 y gratis desde $1,000. "Otra zona" se sigue cotizando. */
-const ENVIO_GRATIS = 700, LEJANA_GRATIS = 1000, LEJANA_REDUCIDA = 50;
+/* Envío gratis (decidido 8-dic-2026): desde $699 en productos, envío gratis en zona incluida y extendida, con o sin combo.
+   Zona lejana (+$100): $50 desde $699 y gratis desde $1,000. "Otra zona" se sigue cotizando. */
+const ENVIO_GRATIS = 699, LEJANA_GRATIS = 1000, LEJANA_REDUCIDA = 50;
+const CAJAS_MOTO = 3;           // cajas de 24×24×10 que caben en la caja de la moto de Lalamove (40×40×35 cm, 20 kg)
 const CAJA = 41.98;             // caja + sticker + 2 geles + forro
 const LALAMOVE = 75;            // promedio por entrega
 const MIN_KG = 50, MIN_ASA = 80;
@@ -355,10 +356,10 @@ const FAQ = [
   ["¿Son quesos 100% de leche?","Sí. Pampas es queso menonita 100% leche. El asadero La Vaquita está hecho con leche de vaca entera pasteurizada, sal, enzimas y natamicina, según su etiqueta."],
   ["¿Cómo llega fresco?","Viaja refrigerado desde Cuauhtémoc, se guarda en refrigeración y te lo entregamos en una caja con forro térmico y geles fríos. Al recibirlo, guárdalo en el refrigerador."],
   ["¿Qué días entregan y cuánto tarda?","Entregamos de martes a viernes. Si pides antes de las 6 pm, tu pedido llega en menos de 2 horas a partir de que confirmamos tu pago o de la hora que programes. Si pides después de las 6 pm, te lo entregamos el siguiente día de entrega, a la hora que elijas. Te avisamos cuando sale tu pedido."],
-  ["¿A qué zonas entregan?","A toda la Ciudad de México. En los combos, el envío va incluido en Benito Juárez, Coyoacán, Cuauhtémoc, Gustavo A. Madero (excepto Cuautepec), Iztacalco, Iztapalapa, Miguel Hidalgo, Tláhuac (excepto Mixquic y pueblos del oriente), Tlalpan (excepto Ajusco y pueblos del sur) y Venustiano Carranza. En Álvaro Obregón, Azcapotzalco, Cuajimalpa (Santa Fe y centro), La Magdalena Contreras, Milpa Alta, Xochimilco, Mixquic y el sur de Tlalpan se suman $50 de envío. En Cuautepec y en San Lorenzo Acopilco y los pueblos altos de Cuajimalpa se suman $100. Al elegir tu alcaldía, el cargo se suma solo a tu total. Con compras desde $700 el envío es gratis (en Cuautepec y San Lorenzo Acopilco, $50 desde $700 y gratis desde $1,000). ¿Estás en el Estado de México u otra zona? Escríbenos por WhatsApp y te cotizamos el envío."],
+  ["¿A qué zonas entregan?","A toda la Ciudad de México. En los combos, el envío va incluido en Benito Juárez, Coyoacán, Cuauhtémoc, Gustavo A. Madero (excepto Cuautepec), Iztacalco, Iztapalapa, Miguel Hidalgo, Tláhuac (excepto Mixquic y pueblos del oriente), Tlalpan (excepto Ajusco y pueblos del sur) y Venustiano Carranza. En Álvaro Obregón, Azcapotzalco, Cuajimalpa (Santa Fe y centro), La Magdalena Contreras, Milpa Alta, Xochimilco, Mixquic y el sur de Tlalpan se suman $50 de envío. En Cuautepec y en San Lorenzo Acopilco y los pueblos altos de Cuajimalpa se suman $100. Al elegir tu alcaldía, el cargo se suma solo a tu total. Con compras desde $699 el envío es gratis (en Cuautepec y San Lorenzo Acopilco, $50 desde $699 y gratis desde $1,000). ¿Estás en el Estado de México u otra zona? Escríbenos por WhatsApp y te cotizamos el envío."],
   ["¿Cómo pago?","Tienes dos opciones. Con Mercado Pago, aquí mismo en la página: al tocar “Pagar” pasas a la pantalla segura de Mercado Pago, pagas con tarjeta de débito o crédito, transferencia SPEI o en efectivo en OXXO, y regresas a la página. O por transferencia directa a nuestra cuenta: al enviar tu pedido por WhatsApp te mostramos los datos; haz tu transferencia cuando te confirmemos el pedido y mándanos el comprobante."],
   ["¿Necesito cuenta de Mercado Pago para pagar?","No. Pagas como invitado: en la pantalla de Mercado Pago solo escribes tu correo y los datos de tu tarjeta (o eliges SPEI u OXXO). Mi Terruño no ve ni guarda los datos de tu tarjeta."],
-  ["¿El envío tiene costo?","En los combos el envío va incluido en la mayor parte de la Ciudad de México; en algunas zonas se suman $50 o $100 (revisa la pregunta de zonas). Si pides solo productos sueltos, sin combo, el envío cuesta $99 más el cargo de tu zona, si aplica. Con compras desde $700 en productos el envío es gratis, con o sin combo (en Cuautepec y San Lorenzo Acopilco, $50 desde $700 y gratis desde $1,000)."],
+  ["¿El envío tiene costo?","En los combos el envío va incluido en la mayor parte de la Ciudad de México; en algunas zonas se suman $50 o $100 (revisa la pregunta de zonas). Si pides solo productos sueltos, sin combo, el envío cuesta $99 más el cargo de tu zona, si aplica. Con compras desde $699 en productos el envío es gratis, con o sin combo (en Cuautepec y San Lorenzo Acopilco, $50 desde $699 y gratis desde $1,000)."],
   ["¿Cada cuándo traen el producto de Chihuahua?","Traemos producto desde Chihuahua cada semana, según los pedidos apartados; si apartas con tiempo, aseguras tu caja en el siguiente viaje. Nuestra meta es que siempre haya producto disponible y poder entregarte cualquier día de la semana; vamos hacia allá conforme crecemos."],
   ["¿Cómo conservo el queso, el asadero y las tortillas?","Todo llega empacado al vacío: el queso, el asadero y también las tortillas. Guárdalos en el refrigerador y, ya abiertos, bien tapados. Las tortillas llegan refrigeradas, no congeladas; si no las vas a usar pronto, puedes congelarlas."],
   ["¿Necesito crear una cuenta?","No. Pides como invitado y, si marcas “Recordar mis datos”, la página los guarda en tu dispositivo para el siguiente pedido."],
@@ -545,6 +546,9 @@ function mensaje(ref){
   if(v("c-telrecibe")) l.push("Celular de quien recibe: " + v("c-telrecibe"));
   l.push("Pago: " + $("c-pago").value);
   if($("c-promos").checked) l.push("Acepta promociones: sí");
+  /* Lalamove en moto lleva hasta 40×40×35 cm y 20 kg: caben 3 cajas de 24×24×10 apiladas. Con más, se pide hatchback. */
+  const cajas = Math.max(1, c.combos);
+  if(cajas > CAJAS_MOTO) l.push("REVISAR: " + cajas + " cajas, pedir hatchback en Lalamove (la moto lleva hasta " + CAJAS_MOTO + ")");
   const avisoCP = revisarCP();
   if(avisoCP) l.push("REVISAR: " + avisoCP);
   return l.join("\n");

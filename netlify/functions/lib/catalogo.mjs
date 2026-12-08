@@ -1,9 +1,9 @@
 /* Precios y zonas del lado del servidor. DEBEN coincidir con PRODUCTOS y ZONAS de index.html.
    Si cambias un precio o una zona, cámbialo en los dos lugares. */
 export const ENVIO_SIN_COMBO = 99;
-/* Envío gratis (8-dic-2026): desde $700 en productos, gratis en zona incluida y extendida, con o sin combo.
-   Zona lejana (+$100): $50 desde $700 y gratis desde $1,000. */
-export const ENVIO_GRATIS = 700, LEJANA_GRATIS = 1000, LEJANA_REDUCIDA = 50;
+/* Envío gratis (8-dic-2026): desde $699 en productos, gratis en zona incluida y extendida, con o sin combo.
+   Zona lejana (+$100): $50 desde $699 y gratis desde $1,000. */
+export const ENVIO_GRATIS = 699, LEJANA_GRATIS = 1000, LEJANA_REDUCIDA = 50;
 
 export const PRODUCTOS = {
   mt: {nombre: "Combo Mi Terruño", precio: 549, combo: true},
