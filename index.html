@@ -890,6 +890,13 @@ $("ir-contacto").addEventListener("click", e => {
 /* La nota del campo de contacto cambia según el tipo: en dudas es obligatorio */
 const notaContacto = () => { $("m-nota").textContent = $("m-tipo").value === "Duda" ? "Para responder tu duda" : "Opcional, si quieres respuesta"; };
 $("m-tipo").addEventListener("change", notaContacto); notaContacto();
+/* Si escriben un celular en "Celular o correo": solo números, máximo 10 dígitos y se quita la lada +52 con aviso (igual que los demás celulares).
+   Si escriben letras o @, se toma como correo y no se toca. */
+$("m-contacto").addEventListener("input", () => {
+  const el = $("m-contacto");
+  if(/^[\d\s()+-]*$/.test(el.value) && digitos(el.value)) limpiarCel(el);
+  else el.parentElement.querySelector(".lada")?.remove();   // es correo: sin aviso de lada
+});
 $("m-enviar").addEventListener("click", async () => {
   const err = $("m-error"), ok = $("m-ok"), texto = v("m-texto");
   ok.hidden = true;
