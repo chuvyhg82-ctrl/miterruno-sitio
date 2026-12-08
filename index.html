@@ -71,6 +71,7 @@ h3{font-size:15px;font-weight:700;margin:0;color:var(--cafe)}
 .extra .step{grid-column:2/4;justify-self:end;margin-top:-6px}
 label{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:14px}
 label small{font-weight:400;color:var(--soft)}
+.campo{display:flex;flex-direction:column;gap:8px}
 input,select,textarea{font:16px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;width:100%}
 textarea{min-height:64px;resize:vertical}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
@@ -169,7 +170,7 @@ textarea{min-height:64px;resize:vertical}
         <label for="c-tel">Celular (WhatsApp) <small>10 dígitos, sin lada ni espacios</small><input id="c-tel" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="Ej. 5512345678" required></label>
       </div>
       <div class="row2">
-        <label for="c-dia">Día de entrega <small>De martes a viernes. Pedidos después de las 6 pm, desde el siguiente día</small><select id="c-dia"></select></label>
+        <label for="c-dia">Día de entrega <small>De martes a viernes. Pedidos después de las 6 pm, al día siguiente</small><select id="c-dia"></select></label>
         <label for="c-hora">Hora que te acomoda <small>Opcional</small><input id="c-hora" placeholder="Ej. después de las 4 pm"></label>
       </div>
       <div class="row2">
@@ -177,9 +178,13 @@ textarea{min-height:64px;resize:vertical}
         <label for="c-int">Interior o depto. <small>Opcional</small><input id="c-int" autocomplete="address-line2"></label>
       </div>
       <div class="row2">
-        <label for="c-col">Colonia<input id="c-col" required></label>
-        <label for="c-cp">Código postal<input id="c-cp" inputmode="numeric" autocomplete="postal-code" maxlength="5" required></label>
+        <label for="c-cp">Código postal <small>Con él te mostramos tus colonias y tu alcaldía</small><input id="c-cp" inputmode="numeric" autocomplete="postal-code" maxlength="5" required></label>
+        <div class="campo">
+          <label for="c-colsel" id="l-colsel" hidden>Colonia<select id="c-colsel"></select></label>
+          <label for="c-col" id="l-col"><span id="t-col">Colonia</span><input id="c-col" autocomplete="address-level3" required></label>
+        </div>
       </div>
+      <p class="small" id="cp-nota" hidden></p>
       <label for="c-alc">Alcaldía <small>El cargo de envío de tu zona se suma solo</small><select id="c-alc" required></select></label>
       <p class="small" id="zona-nota" hidden></p>
       <p class="aviso" id="cp-aviso" hidden></p>
@@ -221,7 +226,7 @@ textarea{min-height:64px;resize:vertical}
       <label for="s-texto">Tu sugerencia<textarea id="s-texto" maxlength="500" placeholder="Ej. nuez, carne seca, machaca, dulces…"></textarea></label>
       <div class="row2">
         <label for="s-nombre">Nombre <small>Opcional</small><input id="s-nombre" autocomplete="name"></label>
-        <label for="s-cel">Celular <small>Opcional, por si te avisamos cuando llegue</small><input id="s-cel" type="tel" inputmode="tel" autocomplete="tel"></label>
+        <label for="s-cel">Celular <small>Opcional, para avisarte cuando llegue</small><input id="s-cel" type="tel" inputmode="tel" autocomplete="tel"></label>
       </div>
       <p class="err" id="s-error" hidden></p>
       <button type="button" class="btn" id="s-enviar">Enviar sugerencia</button>
@@ -538,16 +543,81 @@ function validarCliente(){
   if(digitos(v("c-tel")).length !== 10) falta("tu celular a 10 dígitos", "c-tel");
   if(!v("c-calle")) falta("calle y número", "c-calle");
   else if(!calleValida(v("c-calle"))) falta("el número de tu calle (o S/N si no tiene)", "c-calle");
-  if(v("c-col").length < 3) falta("colonia", "c-col");
+  if(v("c-col").length < 3) falta("colonia", colEnLista() ? "c-colsel" : "c-col");
   if(!/^\d{5}$/.test(v("c-cp"))) falta("código postal de 5 dígitos", "c-cp");
   if(!zonaActual()) falta("tu alcaldía", "c-alc");
   if(v("c-telrecibe") && digitos(v("c-telrecibe")).length !== 10) falta("el celular de quien recibe a 10 dígitos", "c-telrecibe");
   if(!$("c-pago").value) falta("cómo vas a pagar", "c-pago");
-  ["c-nombre","c-tel","c-calle","c-col","c-cp","c-alc","c-telrecibe","c-pago"].forEach(id => $(id).setAttribute("aria-invalid", String(malos.includes(id))));
+  ["c-nombre","c-tel","c-calle","c-col","c-colsel","c-cp","c-alc","c-telrecibe","c-pago"].forEach(id => $(id).setAttribute("aria-invalid", String(malos.includes(id))));
   $("c-error").hidden = !f.length; $("c-error").textContent = f.length ? "Falta: " + f.join(", ") + "." : "";
   if(malos.length && validando) $(malos[0]).focus();
   return !f.length;
 }
+/* ---------- Código postal → colonias y alcaldía (función /api/cp, catálogo de SEPOMEX de la CDMX) ---------- */
+const OTRA_COL = "__otra__", cacheCP = new Map();
+let cpConsultado = "", primeraConsulta = true;
+const colEnLista = () => !$("l-colsel").hidden && $("c-colsel").value !== OTRA_COL;
+function mostrarColonias(lista){
+  const sel = $("c-colsel"), actual = v("c-col");
+  if(!lista || !lista.length){
+    $("l-colsel").hidden = true; $("l-col").hidden = false; $("t-col").textContent = "Colonia"; return;
+  }
+  sel.innerHTML = `<option value="">Elige tu colonia</option>` + lista.map(c => `<option>${esc(c)}</option>`).join("") +
+    `<option value="${OTRA_COL}">Otra colonia (escríbela)</option>`;
+  const igual = lista.find(c => c.toLowerCase() === actual.toLowerCase());
+  /* al abrir la página se respeta la colonia guardada aunque no esté en la lista; si cambia el CP, se vuelve a elegir */
+  sel.value = igual || (lista.length === 1 ? lista[0] : actual && primeraConsulta ? OTRA_COL : "");
+  if(!sel.value) $("c-col").value = "";
+  $("l-colsel").hidden = false;
+  colDeLista();
+}
+function colDeLista(){
+  const sel = $("c-colsel"), otra = sel.value === OTRA_COL;
+  $("l-col").hidden = !otra; $("t-col").textContent = "Escribe tu colonia";
+  if(!otra) $("c-col").value = sel.value;
+  else if($("c-colsel").contains(document.activeElement)) $("c-col").focus();
+}
+$("c-colsel").addEventListener("change", () => { colDeLista(); pintarCliente(); if(!$("c-error").hidden) validarCliente(); });
+function aplicarCP(r){
+  const nota = $("cp-nota");
+  let msg = "";
+  if(r && r.cdmx){
+    mostrarColonias(r.colonias);
+    const actual = $("c-alc").value;
+    if(r.zonas.length === 1){
+      if(actual !== r.zonas[0]){ $("c-alc").value = r.zonas[0]; msg = "Tu alcaldía es " + r.zonas[0] + "."; }
+    } else if(r.zonas.length > 1 && !r.zonas.includes(actual)){
+      $("c-alc").value = "";
+      msg = "Tu código postal es de " + r.alcaldia + ". Elige tu zona: " + r.zonas.join(" o ") + ".";
+    }
+  } else {
+    mostrarColonias(null);
+    if(r && r.cdmx === false && !CP_ALCALDIA[v("c-cp").slice(0,2)] && !$("c-alc").value){
+      $("c-alc").value = OTRA_ZONA; msg = "Tu código postal no es de la Ciudad de México: te cotizamos el envío por WhatsApp.";
+    }
+  }
+  nota.hidden = !msg; nota.textContent = msg;
+  pintarCliente(); revisarCP();
+  if(!$("c-error").hidden) validarCliente();
+}
+async function consultarCP(){
+  const cp = v("c-cp");
+  if(!/^\d{5}$/.test(cp)){ cpConsultado = ""; mostrarColonias(null); $("cp-nota").hidden = true; return; }
+  if(cp === cpConsultado) return;
+  cpConsultado = cp;
+  let r = cacheCP.get(cp);
+  if(!r){
+    try {
+      const res = await fetch("/api/cp?cp=" + cp);
+      if(!res.ok) throw new Error(res.status);
+      r = await res.json(); cacheCP.set(cp, r);
+    } catch { r = null; }   // sin conexión o en una vista sin la función: el cliente escribe su colonia
+  }
+  if(v("c-cp") === cp) aplicarCP(r);
+  primeraConsulta = false;
+}
+$("c-cp").addEventListener("input", () => { $("c-cp").value = digitos($("c-cp").value).slice(0, 5); consultarCP(); });
+consultarCP();
 let validando = false;   // solo se mueve el cursor al primer dato que falta cuando el cliente intenta enviar
 $("form-pedido").addEventListener("input", () => { pintarCliente(); revisarCP(); if(!$("c-error").hidden) validarCliente(); });
 const intentar = () => { validando = true; const ok = validarCliente(); validando = false; return ok; };
@@ -677,7 +747,10 @@ $("s-enviar").addEventListener("click", async () => {
   ok.hidden = true;
   if(texto.length < 3){ err.hidden = false; err.textContent = "Escribe qué producto te gustaría."; return; }
   err.hidden = true;
-  const datos = {"form-name":"sugerencia", "bot-field":"", subject:"Sugerencia de producto Mi Terruño", sugerencia: texto, nombre: v("s-nombre"), celular: v("s-cel")};
+  /* asunto distinto en cada sugerencia, para que Gmail no las junte en una sola conversación (el filtro sigue funcionando porque empieza igual) */
+  const corto = texto.replace(/\s+/g, " ").slice(0, 40) + (texto.length > 40 ? "…" : "");
+  const subject = ["Sugerencia de producto Mi Terruño", corto, v("s-nombre")].filter(Boolean).join(" – ");
+  const datos = {"form-name":"sugerencia", "bot-field":"", subject, sugerencia: texto, nombre: v("s-nombre"), celular: v("s-cel")};
   const listo = () => { ok.hidden = false; ok.textContent = "¡Gracias! Recibimos tu sugerencia."; $("s-texto").value = ""; };
   if(!/(^|\.)miterruno\.mx$|netlify\.app$/.test(location.hostname)){ listo(); ok.textContent = "Vista previa (no se envió): " + ok.textContent; return; }
   $("s-enviar").disabled = true; $("s-enviar").textContent = "Enviando…";
