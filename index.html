@@ -74,6 +74,21 @@ label small{font-weight:400;color:var(--soft)}
 .campo{display:flex;flex-direction:column;gap:8px}
 input,select,textarea{font:16px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;width:100%}
 textarea{min-height:64px;resize:vertical}
+/* Menús desplegables con los colores de Mi Terruño (8-dic-2026): con el menú nativo, la opción bajo el cursor
+   quedaba con letra blanca sobre crema. Donde el navegador lo permite (Chrome/Edge recientes) el menú se dibuja
+   con estilos propios: opción bajo el cursor en verde bosque con letra crema; la elegida en olivo. */
+select option{background:var(--card);color:var(--ink)}
+select option:checked{background:var(--olive) linear-gradient(var(--olive),var(--olive));color:#fff}
+@supports (appearance: base-select){
+  select,::picker(select){appearance:base-select}
+  select{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  ::picker(select){background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:4px 0;box-shadow:0 8px 24px rgba(43,29,20,.18);width:anchor-size(width);max-width:calc(100vw - 24px)}
+  select option{padding:10px 12px;font:16px var(--body);white-space:normal}
+  select option::checkmark{display:none}
+  select option:hover,select option:focus-visible{background:var(--forest);color:var(--on);outline:0}
+  select option:checked{background:var(--olive);color:#fff}
+  select option:disabled{color:var(--soft)}
+}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 @media(max-width:420px){.row2{grid-template-columns:minmax(0,1fr)}}
