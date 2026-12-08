@@ -42,7 +42,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);overflow-x:
 .dots{display:flex;gap:7px}
 .dots i{width:13px;height:13px;border-radius:50%;border:1.5px solid rgba(254,247,228,.7)}
 .dots i:nth-child(1){background:#294828}.dots i:nth-child(2){background:#6A7E39}.dots i:nth-child(3){background:#C14A2A}.dots i:nth-child(4){background:#E6963F}
-main .wrap{display:flex;flex-direction:column;gap:18px;padding-top:18px;padding-bottom:170px}
+main .wrap{display:flex;flex-direction:column;gap:18px;padding-top:18px;padding-bottom:110px}
 #combos{display:flex;flex-direction:column;gap:18px}
 .combo{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
 .pic{display:block;width:100%;aspect-ratio:16/8;background:#f4e3b8}
@@ -105,8 +105,7 @@ textarea{min-height:64px;resize:vertical}
 .faq summary{cursor:pointer;font-weight:600;list-style-position:outside;margin-left:18px}
 .faq details p{margin:8px 0 0;color:var(--soft);font-size:15px}
 .dock{position:fixed;left:0;right:0;bottom:0;background:var(--forest-hi);color:var(--on);z-index:5}
-.dock .wrap{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:10px;padding-top:8px;padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
-/* el espacio de abajo de la barra queda libre para el botón "Powered by Netlify" (plan gratuito, no se puede quitar) */
+.dock .wrap{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:10px;padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
 .dock b{font:800 21px/1 var(--body);white-space:nowrap}
 .dock span{font-size:13px;opacity:.85;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dock a{flex:none;background:var(--sun);color:#2b1d14;text-decoration:none;font-weight:700;padding:10px 14px;border-radius:10px;white-space:nowrap}
@@ -143,7 +142,7 @@ textarea{min-height:64px;resize:vertical}
       <div class="brand"><img src="logo.png" alt=""><span>Mi Terruño</span><div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
     </div>
     <div class="hero" id="hero">
-      <div class="flag">Primeros pedidos · unidades limitadas</div>
+      <div class="flag">Primeros pedidos</div>
       <h1>El sabor que extrañas, en tu puerta</h1>
       <p>Del Campo Menonita de Cuauhtémoc, Chihuahua, a tu puerta en CDMX.</p>
     </div>
@@ -167,7 +166,7 @@ textarea{min-height:64px;resize:vertical}
       <p class="small">Pides como invitado, sin crear cuenta.</p>
       <div class="row2">
         <label for="c-nombre">Nombre<input id="c-nombre" autocomplete="name" required></label>
-        <label for="c-tel">Celular (WhatsApp)<input id="c-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="10 dígitos" required></label>
+        <label for="c-tel">Celular (WhatsApp) <small>10 dígitos, sin lada ni espacios</small><input id="c-tel" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="Ej. 5512345678" required></label>
       </div>
       <div class="row2">
         <label for="c-dia">Día de entrega <small>De martes a viernes. Pedidos después de las 6 pm, desde el siguiente día</small><select id="c-dia"></select></label>
@@ -187,12 +186,12 @@ textarea{min-height:64px;resize:vertical}
       <label for="c-ref">Referencias para el repartidor <small>Entre calles, color de fachada, caseta. Opcional</small><textarea id="c-ref"></textarea></label>
       <div class="row2">
         <label for="c-recibe">¿Quién recibe? <small>Si no eres tú. Opcional</small><input id="c-recibe"></label>
-        <label for="c-telrecibe">Celular de quien recibe <small>Opcional</small><input id="c-telrecibe" type="tel" inputmode="tel"></label>
+        <label for="c-telrecibe">Celular de quien recibe <small>Opcional, 10 dígitos</small><input id="c-telrecibe" type="tel" inputmode="numeric" placeholder="Ej. 5512345678"></label>
       </div>
       <label for="c-pago">Forma de pago
-        <select id="c-pago"><option>Transferencia</option><option>Tarjeta de débito o crédito (Mercado Pago)</option></select>
+        <select id="c-pago" required><option value="">Elige cómo pagar</option><option>Tarjeta, transferencia SPEI u OXXO (Mercado Pago)</option><option>Transferencia a nuestra cuenta</option></select>
       </label>
-      <label class="check" for="c-recordar"><input type="checkbox" id="c-recordar" checked>Recordar mis datos en este celular</label>
+      <label class="check" for="c-recordar"><input type="checkbox" id="c-recordar">Recordar mis datos en este dispositivo</label>
       <label class="check" for="c-promos"><input type="checkbox" id="c-promos">Quiero recibir promociones y avisos de nuevos productos por WhatsApp</label>
       <h3>Tu pedido</h3>
       <p class="err" id="stock-aviso" hidden></p>
@@ -201,7 +200,7 @@ textarea{min-height:64px;resize:vertical}
       <p class="err" id="c-error" hidden></p>
       <a class="btn" id="enviar" href="#" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a>
       <button type="button" class="btn" id="pagar" hidden>Pagar con tarjeta</button>
-      <p class="small" id="nota-pagar" hidden>Pagas en la página segura de Mercado Pago y regresas aquí. Mi Terruño no ve ni guarda los datos de tu tarjeta.</p>
+      <p class="small" id="nota-pagar" hidden>Pagas en la página segura de Mercado Pago, sin crear cuenta, y regresas aquí. Mi Terruño no ve ni guarda los datos de tu tarjeta.</p>
       <button type="button" class="linkbtn" id="copiar">¿No se abrió WhatsApp? Copia tu pedido</button>
       <p class="small" id="nota-wa">Se abre WhatsApp con tu pedido ya escrito. Ahí te confirmamos tu pedido.</p>
       <p class="small">Jesús Hernández González (Mi Terruño), con domicilio en Calle Ciudad Juárez 15, Col. Francisco Villa, C.P. 09720, Iztapalapa, CDMX, usará tus datos para registrar, cobrar y entregar tu pedido y atender aclaraciones; con tu consentimiento, también para enviarte promociones. Consulta el <a href="privacidad.html">aviso de privacidad</a>, los <a href="terminos.html">términos de venta</a> y la <a href="reembolsos.html">política de reembolsos</a>.</p>
@@ -233,7 +232,7 @@ textarea{min-height:64px;resize:vertical}
       <h2 id="t-faq">Preguntas frecuentes</h2>
       <div id="faq"></div>
     </section>
-    <p class="foot-note">¿Dudas, comentarios o sugerencias? hola@miterruno.mx · miterruno.mx<br><a href="terminos.html">Términos de venta</a> · <a href="reembolsos.html">Cancelaciones y reembolsos</a> · <a href="privacidad.html">Aviso de privacidad</a></p>
+    <p class="foot-note">Mi Terruño · Jesús Hernández González · Calle Ciudad Juárez 15, Col. Francisco Villa, Iztapalapa, CDMX<br>¿Dudas, comentarios o sugerencias? hola@miterruno.mx · miterruno.mx<br><a href="terminos.html">Términos de venta</a> · <a href="reembolsos.html">Cancelaciones y reembolsos</a> · <a href="privacidad.html">Aviso de privacidad</a></p>
   </div>
   <div class="dock" id="dock" hidden>
     <div class="wrap">
@@ -310,11 +309,13 @@ const FAQ = [
   ["¿Cómo llega fresco?","Viaja refrigerado desde Cuauhtémoc, se guarda en refrigeración y te lo entregamos en una caja con forro térmico y geles fríos. Al recibirlo, guárdalo en el refrigerador."],
   ["¿Qué días entregan y cuánto tarda?","Entregamos de martes a viernes. Si pides antes de las 6 pm, tu pedido llega en menos de 2 horas a partir de que confirmamos tu pago o de la hora que programes. Si pides después de las 6 pm, te lo entregamos el siguiente día de entrega, a la hora que elijas. Te avisamos cuando sale tu pedido."],
   ["¿A qué zonas entregan?","A toda la Ciudad de México. En los combos, el envío va incluido en Benito Juárez, Coyoacán, Cuauhtémoc, Gustavo A. Madero (excepto Cuautepec), Iztacalco, Iztapalapa, Miguel Hidalgo, Tláhuac (excepto Mixquic y pueblos del oriente), Tlalpan (excepto Ajusco y pueblos del sur) y Venustiano Carranza. En Álvaro Obregón, Azcapotzalco, Cuajimalpa (Santa Fe y centro), La Magdalena Contreras, Milpa Alta, Xochimilco, Mixquic y el sur de Tlalpan se suman $50 de envío. En Cuautepec y en San Lorenzo Acopilco y los pueblos altos de Cuajimalpa se suman $100. Al elegir tu alcaldía, el cargo se suma solo a tu total. ¿Estás en el Estado de México u otra zona? Escríbenos por WhatsApp y te cotizamos el envío."],
-  ["¿Cómo pago?","Por transferencia o con tarjeta de débito o crédito mediante una liga de Mercado Pago. Al enviar tu pedido te mostramos los datos para transferir; haz tu pago cuando te confirmemos el pedido. Si eliges tarjeta, te mandamos la liga de Mercado Pago al confirmar."],
+  ["¿Cómo pago?","Tienes dos opciones. Con Mercado Pago, aquí mismo en la página: al tocar “Pagar” pasas a la pantalla segura de Mercado Pago, pagas con tarjeta de débito o crédito, transferencia SPEI o en efectivo en OXXO, y regresas a la página. O por transferencia directa a nuestra cuenta: al enviar tu pedido por WhatsApp te mostramos los datos; haz tu transferencia cuando te confirmemos el pedido y mándanos el comprobante."],
+  ["¿Necesito cuenta de Mercado Pago para pagar?","No. Pagas como invitado: en la pantalla de Mercado Pago solo escribes tu correo y los datos de tu tarjeta (o eliges SPEI u OXXO). Mi Terruño no ve ni guarda los datos de tu tarjeta."],
+  ["¿Quién está detrás de Mi Terruño?","Mi Terruño es un negocio de Jesús Hernández González, con domicilio en Calle Ciudad Juárez 15, Col. Francisco Villa, Iztapalapa, CDMX. Si pagas por transferencia, la cuenta está a su nombre. Si no podemos entregar tu pedido, te devolvemos el 100% de lo que pagaste; consulta la política de reembolsos al pie de la página."],
   ["¿El envío tiene costo?","En los combos el envío va incluido en la mayor parte de la Ciudad de México; en algunas zonas se suman $50 o $100 (revisa la pregunta de zonas). Si pides solo productos sueltos, sin combo, el envío cuesta $99 más el cargo de tu zona, si aplica."],
-  ["¿Por qué dice “unidades limitadas”?","Traemos el producto desde Chihuahua cada semana según los pedidos apartados. Si apartas con tiempo, aseguras tu caja en el siguiente viaje."],
+  ["¿Cada cuándo traen el producto de Chihuahua?","Traemos el producto desde Chihuahua cada semana según los pedidos apartados. Si apartas con tiempo, aseguras tu caja en el siguiente viaje."],
   ["¿Cómo conservo el queso, el asadero y las tortillas?","Todo llega empacado al vacío: el queso, el asadero y también las tortillas. Guárdalos en el refrigerador y, ya abiertos, bien tapados. Las tortillas llegan refrigeradas, no congeladas; si no las vas a usar pronto, puedes congelarlas."],
-  ["¿Necesito crear una cuenta?","No. Pides como invitado y, si quieres, la app recuerda tus datos en tu celular para el siguiente pedido."],
+  ["¿Necesito crear una cuenta?","No. Pides como invitado y, si marcas “Recordar mis datos”, la página los guarda en tu dispositivo para el siguiente pedido."],
   ["¿Cómo dejo la app en mi pantalla de inicio?","En iPhone, ábrela en Safari, toca Compartir y luego “Agregar a inicio”. En Android, ábrela en Chrome, toca el menú de tres puntos y luego “Agregar a la pantalla principal”."]
 ];
 const ESTADOS = ["Nuevo","Pagado","En ruta","Entregado","Cancelado"];
@@ -404,7 +405,9 @@ async function leerDisponibilidad(){
   clearTimeout(t);
 }
 document.querySelectorAll(".step button").forEach(b => b.addEventListener("click", () => {
-  const id = b.dataset.id; carrito[id] = Math.min(20, Math.max(0, carrito[id] + Number(b.dataset.d))); pintarCliente();
+  const id = b.dataset.id; carrito[id] = Math.min(20, Math.max(0, carrito[id] + Number(b.dataset.d)));
+  refPedido = "";   // cambió el pedido: nuevo número al enviarlo
+  pintarCliente();
 }));
 $("faq").innerHTML = FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
 const etiquetaZona = z => z.cargo === null ? z.n + " · te cotizamos el envío" : z.cargo ? z.n + " · +" + pesos(z.cargo) + " de envío" : z.n;
@@ -428,20 +431,45 @@ proximasEntregas(8).forEach(d => {
   const o = document.createElement("option"); o.value = ymd(d);
   o.textContent = fechaLarga(d).replace(/^./, c => c.toUpperCase()); $("c-dia").appendChild(o);
 });
+const OP_MP = "Tarjeta, transferencia SPEI u OXXO (Mercado Pago)", OP_TRANSF = "Transferencia a nuestra cuenta";
 try {
   const g = JSON.parse(localStorage.getItem("mt-datos") || "null");
-  if(g) CAMPOS.forEach(k => { if(g[k] != null && $("c-" + k)) $("c-" + k).value = g[k]; });
+  if(g){
+    CAMPOS.forEach(k => { if(g[k] != null && $("c-" + k)) $("c-" + k).value = g[k]; });
+    $("c-recordar").checked = true;   // ya había guardado sus datos: se sigue recordando
+    /* forma de pago guardada con un nombre anterior: se conserva la elección de la última vez */
+    if(g.pago && $("c-pago").selectedIndex < 1) $("c-pago").value = /tarjeta|mercado/i.test(g.pago) ? OP_MP : /transfer/i.test(g.pago) ? OP_TRANSF : "";
+  }
 } catch {}
 if(!zonaActual()) $("c-alc").value = "";   // alcaldía guardada que ya no está en la lista de zonas
-if($("c-pago").selectedIndex < 0) $("c-pago").selectedIndex = 0;   // forma de pago guardada con un nombre anterior
+if($("c-pago").selectedIndex < 0) $("c-pago").value = "";   // sin forma de pago guardada: el cliente la elige
+const pagoMP = () => /mercado/i.test($("c-pago").value);
+const pagoTransf = () => $("c-pago").value === OP_TRANSF;
+/* Celulares: solo números; si pegan +52 o 521, se quedan los 10 dígitos */
+function limpiarCel(el){
+  let d = digitos(el.value);
+  if(d.length === 12 && d.startsWith("52")) d = d.slice(2);
+  else if(d.length === 13 && d.startsWith("521")) d = d.slice(3);
+  if(d !== el.value) el.value = d;
+}
+["c-tel","c-telrecibe","s-cel"].forEach(id => { limpiarCel($(id)); $(id).addEventListener("input", () => limpiarCel($(id))); });
+/* Número de pedido (MT-AAAAMMDD-XXXXXX) para los pedidos por WhatsApp o correo; con Mercado Pago lo genera el servidor */
+let refPedido = "";
+function nuevaRef(){
+  const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", n = new Uint8Array(6);
+  crypto.getRandomValues(n);
+  return "MT-" + ymd(ahoraCDMX().fecha).replace(/-/g, "") + "-" + [...n].map(x => abc[x % abc.length]).join("");
+}
+const refActual = () => refPedido || (refPedido = nuevaRef());
 function guardarDatos(){
   try {
     if($("c-recordar").checked) localStorage.setItem("mt-datos", JSON.stringify(Object.fromEntries(CAMPOS.map(k => [k, $("c-" + k).value]))));
     else localStorage.removeItem("mt-datos");
   } catch {}
 }
-function mensaje(){
+function mensaje(ref){
   const c = calc(), d = deYmd($("c-dia").value), l = ["*Pedido Mi Terruño*"];
+  if(ref) l.push("Número de pedido: " + ref);
   PRODUCTOS.forEach(p => { if(carrito[p.id]) l.push(p.nombre + ": " + carrito[p.id]); });
   if(c.cotizar) l.push("Envío: por cotizar (otra zona)" + (c.envio ? ", más " + pesos(c.envio) + " de envío sin combo" : ""));
   else if(c.envio) l.push("Envío: " + pesos(c.envio) + (!c.cargoZona ? "" : c.combos ? " (cargo de zona)" : " (incluye " + pesos(c.cargoZona) + " de zona)"));
@@ -456,7 +484,7 @@ function mensaje(){
   l.push("Pago: " + $("c-pago").value);
   if($("c-promos").checked) l.push("Acepta promociones: sí");
   const avisoCP = revisarCP();
-  if(avisoCP) l.push("⚠ Revisar: " + avisoCP);
+  if(avisoCP) l.push("REVISAR: " + avisoCP);
   return l.join("\n");
 }
 function textoEnvio(c){
@@ -473,7 +501,7 @@ function pintarCliente(){
   $("resumen").innerHTML = filas.join("") || `<p class="small">Elige al menos un combo o un producto.</p>`;
   $("total").textContent = totalTexto(c);
   $("d-total").textContent = pesos(c.total);
-  $("d-items").textContent = !c.piezas ? "" : c.cotizar ? "+ envío por cotizar" : !c.zona ? (c.combos ? "Envío según tu alcaldía" : "+ envío desde $99") : c.envio ? "+ envío " + pesos(c.envio) : "Envío incluido";
+  $("d-items").textContent = !c.piezas ? "" : c.cotizar ? "+ envío por cotizar" : !c.zona ? (c.combos ? "Envío según tu alcaldía" : "Incluye envío $99 + zona") : c.envio ? "Incluye envío " + pesos(c.envio) : "Envío incluido";
   const n = $("zona-nota");
   n.hidden = !c.zona || (!c.cotizar && !c.cargoZona);
   n.textContent = c.cotizar ? "Tu zona está fuera de nuestra lista: te escribimos con el costo del envío antes de que pagues."
@@ -483,8 +511,8 @@ function pintarCliente(){
   ["enviar","copiar","nota-wa","sin-wa"].forEach(id => $(id).hidden = linea);
   if(linea) $("caja-correo").hidden = true;
   $("pagar").hidden = !linea; $("nota-pagar").hidden = !linea;
-  if(!pagando) $("pagar").textContent = "Pagar " + pesos(c.total) + " con tarjeta";
-  $("enviar").href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(mensaje());
+  if(!pagando) $("pagar").textContent = "Pagar " + pesos(c.total) + " con Mercado Pago";
+  $("enviar").href = "#";   // el enlace de WhatsApp se arma solo cuando el pedido está completo (al tocar el botón)
 }
 /* Código postal de la CDMX: los dos primeros dígitos dicen la alcaldía (01 Álvaro Obregón … 16 Xochimilco). */
 const CP_ALCALDIA = {"01":"Álvaro Obregón","02":"Azcapotzalco","03":"Benito Juárez","04":"Coyoacán","05":"Cuajimalpa","06":"Cuauhtémoc","07":"Gustavo A. Madero","08":"Iztacalco","09":"Iztapalapa","10":"La Magdalena Contreras","11":"Miguel Hidalgo","12":"Milpa Alta","13":"Tláhuac","14":"Tlalpan","15":"Venustiano Carranza","16":"Xochimilco"};
@@ -514,7 +542,8 @@ function validarCliente(){
   if(!/^\d{5}$/.test(v("c-cp"))) falta("código postal de 5 dígitos", "c-cp");
   if(!zonaActual()) falta("tu alcaldía", "c-alc");
   if(v("c-telrecibe") && digitos(v("c-telrecibe")).length !== 10) falta("el celular de quien recibe a 10 dígitos", "c-telrecibe");
-  ["c-nombre","c-tel","c-calle","c-col","c-cp","c-alc","c-telrecibe"].forEach(id => $(id).setAttribute("aria-invalid", String(malos.includes(id))));
+  if(!$("c-pago").value) falta("cómo vas a pagar", "c-pago");
+  ["c-nombre","c-tel","c-calle","c-col","c-cp","c-alc","c-telrecibe","c-pago"].forEach(id => $(id).setAttribute("aria-invalid", String(malos.includes(id))));
   $("c-error").hidden = !f.length; $("c-error").textContent = f.length ? "Falta: " + f.join(", ") + "." : "";
   if(malos.length && validando) $(malos[0]).focus();
   return !f.length;
@@ -523,40 +552,43 @@ let validando = false;   // solo se mueve el cursor al primer dato que falta cua
 $("form-pedido").addEventListener("input", () => { pintarCliente(); revisarCP(); if(!$("c-error").hidden) validarCliente(); });
 const intentar = () => { validando = true; const ok = validarCliente(); validando = false; return ok; };
 $("form-pedido").addEventListener("submit", e => e.preventDefault());
-function mostrarPago(caja, total, via, cotizar){
-  const tarjeta = /tarjeta|mercado/i.test($("c-pago").value);
+function mostrarPago(caja, total, via, cotizar, ref){
+  const mp = pagoMP();
   const comprobante = via === "wa" ? "por este mismo WhatsApp" : "a hola@miterruno.mx";
-  caja.innerHTML = cotizar
+  caja.innerHTML = `<p>Tu número de pedido: <b>${esc(ref)}</b></p>` + (cotizar
     ? `<p><b>Te cotizamos el envío</b></p><p>Tu dirección está fuera de nuestra lista de zonas. Te escribimos con el costo del envío y el total antes de que pagues.</p>`
-    : tarjeta
-    ? `<p><b>Pago con tarjeta</b></p><p>Al confirmar tu pedido te mandamos la liga de Mercado Pago por ${pesos(total)}.</p>`
+    : mp
+    ? `<p><b>Pago con Mercado Pago</b></p><p>Al confirmar tu pedido te mandamos la liga de Mercado Pago por ${pesos(total)}.</p>`
     : `<p><b>Datos para tu transferencia</b></p>
        <p>Banco: ${esc(BANCO)}<br>Titular: ${esc(TITULAR)}<br>Monto: <b>${pesos(total)}</b></p>
-       <div class="clabe"><span>CLABE: <b>${esc(CLABE)}</b></span><button type="button" class="btn alt mini">Copiar CLABE</button></div>
-       <p class="small">Haz tu transferencia cuando te confirmemos el pedido y mándanos el comprobante ${comprobante}.</p>`;
-  const b = caja.querySelector("button");
-  if(b) b.addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(CLABE); b.textContent = "CLABE copiada"; } catch { b.textContent = "Cópiala a mano"; }
-    setTimeout(() => b.textContent = "Copiar CLABE", 2500);
-  });
+       <div class="clabe"><span>CLABE: <b>${esc(CLABE)}</b></span><button type="button" class="btn alt mini" data-copiar="${esc(CLABE)}" data-texto="Copiar CLABE">Copiar CLABE</button></div>
+       <div class="clabe"><span>Concepto: <b>${esc(ref)}</b></span><button type="button" class="btn alt mini" data-copiar="${esc(ref)}" data-texto="Copiar concepto">Copiar concepto</button></div>
+       <p class="small">La cuenta está a nombre de ${esc(TITULAR)}, fundador de Mi Terruño; así aparecerá en tu banco. Escribe tu número de pedido como concepto para identificar tu pago.</p>
+       <p class="small">Haz tu transferencia cuando te confirmemos el pedido y mándanos el comprobante ${comprobante}. Al recibirlo te confirmamos tu pago. Si no podemos entregar tu pedido, te devolvemos el 100% (<a href="reembolsos.html">política de reembolsos</a>).</p>`);
+  caja.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copiar); b.textContent = "Copiado"; } catch { b.textContent = "Cópialo a mano"; }
+    setTimeout(() => b.textContent = b.dataset.texto, 2500);
+  }));
   caja.hidden = false;
 }
 $("enviar").addEventListener("click", e => {
   pintarCliente();
   if(!intentar()){ e.preventDefault(); return; }
-  guardarDatos(); const c = calc(); mostrarPago($("pago-wa"), c.total, "wa", c.cotizar);
+  const ref = refActual();
+  $("enviar").href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(mensaje(ref));
+  guardarDatos(); const c = calc(); mostrarPago($("pago-wa"), c.total, "wa", c.cotizar, ref);
 });
 $("d-ir").addEventListener("click", e => { e.preventDefault(); $("form-pedido").scrollIntoView({behavior:"smooth"}); setTimeout(() => $("c-nombre").focus({preventScroll:true}), 400); });
 $("copiar").addEventListener("click", async () => {
   if(!intentar()) return;
   guardarDatos();
-  try { await navigator.clipboard.writeText(mensaje()); $("copiar").textContent = "Pedido copiado: pégalo en WhatsApp o en un mensaje directo"; }
+  try { await navigator.clipboard.writeText(mensaje(refActual())); $("copiar").textContent = "Pedido copiado: pégalo en WhatsApp o en un mensaje directo"; }
   catch { $("copiar").textContent = "No se pudo copiar; usa el botón de WhatsApp"; }
   setTimeout(() => $("copiar").textContent = "¿No se abrió WhatsApp? Copia tu pedido", 3500);
 });
 /* ---------- Pago con tarjeta en la página (Mercado Pago Checkout Pro, funciones de Netlify) ---------- */
 let pagando = false;
-function enLinea(c){ return PAGO_EN_LINEA && /tarjeta|mercado/i.test($("c-pago").value) && !c.cotizar; }
+function enLinea(c){ return PAGO_EN_LINEA && pagoMP() && !c.cotizar; }
 $("pagar").addEventListener("click", async () => {
   pintarCliente();
   if(pagando || !intentar()) return;
@@ -612,16 +644,19 @@ $("enviar-correo").addEventListener("click", async () => {
   const email = $("c-email").value.trim();
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ err.hidden = false; err.textContent = "Escribe un correo válido."; return; }
   err.hidden = true;
-  const c = calc(), d = deYmd($("c-dia").value);
+  const c = calc(), d = deYmd($("c-dia").value), ref = refActual();
   const subject = "Nuevo pedido Mi Terruño (sin WhatsApp) – " + v("c-nombre") + " – " + totalTexto(c) + " – " + DIAS[d.getDay()].slice(0,3) + " " + dmy(d).slice(0,5);
   const datos = {"form-name":"pedido", "bot-field":"", subject, nombre: v("c-nombre"), email, telefono: v("c-tel"),
-    entrega: DIAS[d.getDay()] + " " + dmy(d), total: totalTexto(c), pedido: mensaje()};
+    entrega: DIAS[d.getDay()] + " " + dmy(d), total: totalTexto(c), pedido: mensaje(ref)};
   const enNetlify = /(^|\.)miterruno\.mx$|netlify\.app$/.test(location.hostname);
   const listo = () => {
     guardarDatos();
-    ok.hidden = false; ok.textContent = "¡Pedido recibido! Te escribiremos a " + email + " para confirmarlo.";
-    mostrarPago($("pago-correo"), c.total, "correo", c.cotizar);
+    ok.hidden = false;
+    ok.textContent = "¡Recibimos tu pedido " + ref + "! Te escribimos a " + email + " para confirmarlo" +
+      (c.cotizar ? " y decirte el costo del envío." : pagoMP() ? " y mandarte la liga de pago." : ". Haz tu transferencia hasta que te confirmemos.");
+    mostrarPago($("pago-correo"), c.total, "correo", c.cotizar, ref);
     Object.keys(carrito).forEach(k => carrito[k] = 0);   // vaciar el carrito para no mandar el pedido dos veces
+    refPedido = "";
     pintarCliente();
   };
   if(!enNetlify){ listo(); ok.textContent = "Vista previa (no se envió): " + ok.textContent + " Asunto: " + subject; return; }
