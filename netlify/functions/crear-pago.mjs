@@ -21,9 +21,9 @@ export default async (req) => {
 
   const d = body.datos || {};
   const datos = {
-    nombre: texto(d.nombre, 80), tel: texto(d.tel, 20), calle: texto(d.calle, 120), int: texto(d.int, 40),
-    col: texto(d.col, 80), cp: texto(d.cp, 5), alc: texto(body.zona, 80), ref: texto(d.ref, 300),
-    recibe: texto(d.recibe, 80), telrecibe: texto(d.telrecibe, 20), dia: texto(d.dia, 40), hora: texto(d.hora, 60),
+    nombre: texto(d.nombre, 60), tel: texto(d.tel, 20), calle: texto(d.calle, 100), int: texto(d.int, 30),
+    col: texto(d.col, 60), cp: texto(d.cp, 5), alc: texto(body.zona, 80), ref: texto(d.ref, 200),
+    recibe: texto(d.recibe, 60), telrecibe: texto(d.telrecibe, 20), dia: texto(d.dia, 40), hora: texto(d.hora, 40),
     promos: !!d.promos
   };
   if(datos.nombre.length < 2 || datos.tel.replace(/\D/g, "").length !== 10 || !datos.calle || !datos.col || !/^\d{5}$/.test(datos.cp))

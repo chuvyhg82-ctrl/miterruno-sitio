@@ -1,6 +1,9 @@
 /* Precios y zonas del lado del servidor. DEBEN coincidir con PRODUCTOS y ZONAS de index.html.
    Si cambias un precio o una zona, cámbialo en los dos lugares. */
 export const ENVIO_SIN_COMBO = 99;
+/* Envío gratis (8-dic-2026): desde $699 en productos, gratis en zona incluida y extendida, con o sin combo.
+   Zona lejana (+$100): $50 desde $699 y gratis desde $1,000. */
+export const ENVIO_GRATIS = 699, LEJANA_GRATIS = 1000, LEJANA_REDUCIDA = 50;
 
 export const PRODUCTOS = {
   mt: {nombre: "Combo Mi Terruño", precio: 549, combo: true},
@@ -50,7 +53,8 @@ export function cotizar(items, zona){
     sub += n*p.precio; piezas += n; if(p.combo) combos += n;
   }
   if(!piezas) return {error: "Tu pedido está vacío."};
-  const envio = (combos ? 0 : ENVIO_SIN_COMBO) + cargo;
+  let envio = (combos ? 0 : ENVIO_SIN_COMBO) + cargo;
+  if(envio && sub >= ENVIO_GRATIS) envio = cargo > 50 ? (sub >= LEJANA_GRATIS ? 0 : LEJANA_REDUCIDA) : 0;
   if(envio) lineas.push({id: "envio", titulo: "Envío a domicilio" + (cargo ? " (" + zona + ")" : ""), cantidad: 1, precio: envio});
   return {lineas, sub, envio, total: sub + envio};
 }
