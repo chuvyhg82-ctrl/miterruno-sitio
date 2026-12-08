@@ -101,10 +101,24 @@ textarea{min-height:64px;resize:vertical}
 .sin-stock .pic img,.sin-stock .thumb img{filter:grayscale(1);opacity:.6}
 .step button:disabled{opacity:.35;cursor:not-allowed}
 .foot-note{color:var(--soft);font-size:14px;text-align:center;margin:0}
-.faq details{border-top:1px dashed var(--line);padding:12px 0}
-.faq details:first-of-type{border-top:0;padding-top:0}
-.faq summary{cursor:pointer;font-weight:600;list-style-position:outside;margin-left:18px}
-.faq details p{margin:8px 0 0;color:var(--soft);font-size:15px}
+.plegable>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.plegable>summary::-webkit-details-marker{display:none}
+.plegable>summary::after{content:"";flex:none;width:11px;height:11px;border-right:3px solid var(--cafe);border-bottom:3px solid var(--cafe);transform:rotate(-45deg);margin-right:6px}
+.plegable[open]>summary::after{transform:rotate(45deg);margin-top:-6px}
+.plegable>summary h2{font-size:22px}
+.plegable>.cuerpo{display:flex;flex-direction:column;gap:14px;margin-top:14px}
+#faq details{border-top:1px dashed var(--line);padding:12px 0}
+#faq details:first-of-type{border-top:0;padding-top:0}
+#faq summary{cursor:pointer;font-weight:600;list-style-position:outside;margin-left:18px}
+#faq details p{margin:8px 0 0;color:var(--soft);font-size:15px}
+.cuenta{align-self:flex-end;font-weight:400;font-size:13px;color:var(--soft);margin-top:-2px}
+.lada{font-weight:600;color:var(--warn)}
+.gratis{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--forest);margin:0}
+dialog.falta{border:0;border-radius:16px;padding:20px;width:min(92vw,420px);background:var(--card);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.25)}
+dialog.falta::backdrop{background:rgba(43,29,20,.45)}
+dialog.falta h2{font-size:21px;margin-bottom:8px}
+dialog.falta ul{margin:0 0 16px;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+dialog.falta .btn{width:100%}
 .dock{position:fixed;left:0;right:0;bottom:0;background:var(--forest-hi);color:var(--on);z-index:5}
 .dock .wrap{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:10px;padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
 .dock b{font:800 21px/1 var(--body);white-space:nowrap}
@@ -137,6 +151,7 @@ textarea{min-height:64px;resize:vertical}
 <body>
 <form name="pedido" data-netlify="true" netlify-honeypot="bot-field" hidden><input type="hidden" name="subject" data-remove-prefix value="Nuevo pedido Mi Terruño (sin WhatsApp)"><input name="bot-field"><input name="nombre"><input name="email"><input name="telefono"><input name="entrega"><input name="total"><textarea name="pedido"></textarea></form>
 <form name="sugerencia" data-netlify="true" netlify-honeypot="bot-field" hidden><input type="hidden" name="subject" data-remove-prefix value="Sugerencia de producto Mi Terruño"><input name="bot-field"><textarea name="sugerencia"></textarea><input name="nombre"><input name="celular"></form>
+<form name="contacto" data-netlify="true" netlify-honeypot="bot-field" hidden><input type="hidden" name="subject" data-remove-prefix value="Mensaje Mi Terruño"><input name="bot-field"><input name="tipo"><textarea name="mensaje"></textarea><input name="nombre"><input name="contacto"></form>
 <header class="top">
   <div class="wrap">
     <div class="bar">
@@ -158,7 +173,7 @@ textarea{min-height:64px;resize:vertical}
     <p class="small">Fotos ilustrativas, ya servido. La salsa y los utensilios no se incluyen.</p>
     <section class="panel" aria-labelledby="t-extras">
       <h3 id="t-extras">Agrega a tu caja</h3>
-      <p class="small">Van en la misma caja de tu combo, sin envío extra. Sin combo, el envío cuesta $99 (más el cargo de tu zona, si aplica).</p>
+      <p class="small">Van en la misma caja de tu combo, sin envío extra. Sin combo, el envío cuesta $99 (más el cargo de tu zona, si aplica). Envío gratis en compras desde $700.</p>
       <div id="extras"></div>
     </section>
 
@@ -166,35 +181,35 @@ textarea{min-height:64px;resize:vertical}
       <h2>Tus datos de entrega</h2>
       <p class="small">Pides como invitado, sin crear cuenta.</p>
       <div class="row2">
-        <label for="c-nombre">Nombre<input id="c-nombre" autocomplete="name" required></label>
+        <label for="c-nombre">Nombre<input id="c-nombre" autocomplete="name" maxlength="60" required></label>
         <label for="c-tel">Celular (WhatsApp) <small>10 dígitos, sin lada ni espacios</small><input id="c-tel" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="Ej. 5512345678" required></label>
       </div>
       <div class="row2">
         <label for="c-dia">Día de entrega <small>De martes a viernes. Pedidos después de las 6 pm, al día siguiente</small><select id="c-dia"></select></label>
-        <label for="c-hora">Hora que te acomoda <small>Opcional</small><input id="c-hora" placeholder="Ej. después de las 4 pm"></label>
+        <label for="c-hora">Hora que te acomoda <small>Opcional</small><input id="c-hora" placeholder="Ej. después de las 4 pm" maxlength="40"></label>
       </div>
       <div class="row2">
-        <label for="c-calle">Calle y número <small>Ej. Av. Guerrero 125 (si no tiene número, escribe S/N)</small><input id="c-calle" autocomplete="address-line1" required></label>
-        <label for="c-int">Interior o depto. <small>Opcional</small><input id="c-int" autocomplete="address-line2"></label>
+        <label for="c-calle">Calle y número <small>Ej. Av. Guerrero 125 (si no tiene número, escribe S/N)</small><input id="c-calle" autocomplete="address-line1" maxlength="100" required></label>
+        <label for="c-int">Interior o depto. <small>Opcional</small><input id="c-int" autocomplete="address-line2" maxlength="30"></label>
       </div>
       <div class="row2">
         <label for="c-cp">Código postal <small>Con él te mostramos tus colonias y tu alcaldía</small><input id="c-cp" inputmode="numeric" autocomplete="postal-code" maxlength="5" required></label>
         <div class="campo">
           <label for="c-colsel" id="l-colsel" hidden>Colonia<select id="c-colsel"></select></label>
-          <label for="c-col" id="l-col"><span id="t-col">Colonia</span><input id="c-col" autocomplete="address-level3" required></label>
+          <label for="c-col" id="l-col"><span id="t-col">Colonia</span><input id="c-col" autocomplete="address-level3" maxlength="60" required></label>
         </div>
       </div>
       <p class="small" id="cp-nota" hidden></p>
       <label for="c-alc">Alcaldía <small>El cargo de envío de tu zona se suma solo</small><select id="c-alc" required></select></label>
       <p class="small" id="zona-nota" hidden></p>
       <p class="aviso" id="cp-aviso" hidden></p>
-      <label for="c-ref">Referencias para el repartidor <small>Entre calles, color de fachada, caseta. Opcional</small><textarea id="c-ref"></textarea></label>
+      <label for="c-ref">Referencias para el repartidor <small>Entre calles, color de fachada, caseta. Opcional</small><textarea id="c-ref" maxlength="200" data-contador></textarea></label>
       <div class="row2">
-        <label for="c-recibe">¿Quién recibe? <small>Si no eres tú. Opcional</small><input id="c-recibe"></label>
+        <label for="c-recibe">¿Quién recibe? <small>Si no eres tú. Opcional</small><input id="c-recibe" maxlength="60"></label>
         <label for="c-telrecibe">Celular de quien recibe <small>Opcional, 10 dígitos</small><input id="c-telrecibe" type="tel" inputmode="numeric" placeholder="Ej. 5512345678"></label>
       </div>
       <label for="c-pago">Forma de pago
-        <select id="c-pago" required><option value="">Elige cómo pagar</option><option>Tarjeta, transferencia SPEI u OXXO (Mercado Pago)</option><option>Transferencia a nuestra cuenta</option></select>
+        <select id="c-pago" required><option value="" disabled selected hidden>Elige cómo pagar</option><option>Tarjeta, transferencia SPEI u OXXO (Mercado Pago)</option><option>Transferencia a nuestra cuenta</option></select>
       </label>
       <label class="check" for="c-recordar"><input type="checkbox" id="c-recordar">Recordar mis datos en este dispositivo</label>
       <label class="check" for="c-promos"><input type="checkbox" id="c-promos">Quiero recibir promociones y avisos de nuevos productos por WhatsApp</label>
@@ -208,11 +223,11 @@ textarea{min-height:64px;resize:vertical}
       <p class="small" id="nota-pagar" hidden>Pagas en la página segura de Mercado Pago, sin crear cuenta, y regresas aquí. Mi Terruño no ve ni guarda los datos de tu tarjeta.</p>
       <button type="button" class="linkbtn" id="copiar">¿No se abrió WhatsApp? Copia tu pedido</button>
       <p class="small" id="nota-wa">Se abre WhatsApp con tu pedido ya escrito. Ahí te confirmamos tu pedido.</p>
-      <p class="small">Jesús Hernández González (Mi Terruño), con domicilio en Calle Ciudad Juárez 15, Col. Francisco Villa, C.P. 09720, Iztapalapa, CDMX, usará tus datos para registrar, cobrar y entregar tu pedido y atender aclaraciones; con tu consentimiento, también para enviarte promociones. Consulta el <a href="privacidad.html">aviso de privacidad</a>, los <a href="terminos.html">términos de venta</a> y la <a href="reembolsos.html">política de reembolsos</a>.</p>
+      <p class="small">Al enviar tu pedido aceptas los <a href="terminos.html">términos de venta</a> y la <a href="reembolsos.html">política de reembolsos</a>. Consulta cómo usamos tus datos en el <a href="privacidad.html">aviso de privacidad</a>.</p>
       <div class="pago" id="pago-wa" hidden></div>
       <button type="button" class="linkbtn" id="sin-wa" aria-expanded="false" aria-controls="caja-correo">¿No usas WhatsApp? Envía tu pedido aquí</button>
       <div class="alt-box" id="caja-correo" hidden>
-        <label for="c-email">Tu correo electrónico <small>Te escribiremos ahí para confirmar tu pedido</small><input id="c-email" type="email" inputmode="email" autocomplete="email"></label>
+        <label for="c-email">Tu correo electrónico <small>Te escribiremos ahí para confirmar tu pedido</small><input id="c-email" type="email" inputmode="email" autocomplete="email" maxlength="100"></label>
         <p class="err" id="e-error" hidden></p>
         <button type="button" class="btn" id="enviar-correo">Enviar pedido</button>
         <p class="ok" id="e-ok" hidden></p>
@@ -223,9 +238,9 @@ textarea{min-height:64px;resize:vertical}
     <section class="panel" aria-labelledby="t-sug">
       <h2 id="t-sug">¿Qué otro producto te gustaría en la puerta de tu casa?</h2>
       <p class="small">Cuéntanos qué extrañas de tu tierra. Con tus ideas elegimos los siguientes productos.</p>
-      <label for="s-texto">Tu sugerencia<textarea id="s-texto" maxlength="500" placeholder="Ej. nuez, carne seca, machaca, dulces…"></textarea></label>
+      <label for="s-texto">Tu sugerencia<textarea id="s-texto" maxlength="300" data-contador placeholder="Ej. nuez, carne seca, machaca, dulces…"></textarea></label>
       <div class="row2">
-        <label for="s-nombre">Nombre <small>Opcional</small><input id="s-nombre" autocomplete="name"></label>
+        <label for="s-nombre">Nombre <small>Opcional</small><input id="s-nombre" autocomplete="name" maxlength="60"></label>
         <label for="s-cel">Celular <small>Opcional, para avisarte cuando llegue</small><input id="s-cel" type="tel" inputmode="tel" autocomplete="tel"></label>
       </div>
       <p class="err" id="s-error" hidden></p>
@@ -233,12 +248,36 @@ textarea{min-height:64px;resize:vertical}
       <p class="ok" id="s-ok" hidden></p>
     </section>
 
-    <section class="panel faq" aria-labelledby="t-faq">
-      <h2 id="t-faq">Preguntas frecuentes</h2>
-      <div id="faq"></div>
+    <section class="panel faq">
+      <details class="plegable" id="faq-box">
+        <summary><h2>Preguntas frecuentes</h2></summary>
+        <div class="cuerpo"><div id="faq"></div></div>
+      </details>
     </section>
-    <p class="foot-note">Mi Terruño · Jesús Hernández González · Calle Ciudad Juárez 15, Col. Francisco Villa, Iztapalapa, CDMX<br>¿Dudas, comentarios o sugerencias? hola@miterruno.mx · miterruno.mx<br><a href="terminos.html">Términos de venta</a> · <a href="reembolsos.html">Cancelaciones y reembolsos</a> · <a href="privacidad.html">Aviso de privacidad</a></p>
+    <section class="panel">
+      <details class="plegable" id="contacto">
+        <summary><h2>¿Dudas, comentarios o sugerencias?</h2></summary>
+        <div class="cuerpo">
+          <p class="small">Escríbenos aquí y te respondemos.</p>
+          <label for="m-tipo">Es una…<select id="m-tipo"><option>Duda</option><option>Comentario</option><option>Sugerencia</option></select></label>
+          <label for="m-texto">Tu mensaje<textarea id="m-texto" maxlength="500" data-contador></textarea></label>
+          <div class="row2">
+            <label for="m-nombre">Nombre <small>Opcional</small><input id="m-nombre" autocomplete="name" maxlength="60"></label>
+            <label for="m-contacto">Celular o correo <small>Opcional, para responderte</small><input id="m-contacto" maxlength="100"></label>
+          </div>
+          <p class="err" id="m-error" hidden></p>
+          <button type="button" class="btn" id="m-enviar">Enviar mensaje</button>
+          <p class="ok" id="m-ok" hidden></p>
+        </div>
+      </details>
+    </section>
+    <p class="foot-note">Mi Terruño · miterruno.mx<br><a href="#contacto" id="ir-contacto">¿Dudas, comentarios o sugerencias? Escríbenos</a><br><a href="terminos.html">Términos de venta</a> · <a href="reembolsos.html">Cancelaciones y reembolsos</a> · <a href="privacidad.html">Aviso de privacidad</a></p>
   </div>
+  <dialog class="falta" id="falta" aria-labelledby="falta-t">
+    <h2 id="falta-t">Te falta llenar:</h2>
+    <ul id="falta-lista"></ul>
+    <button type="button" class="btn" id="falta-ok">Entendido</button>
+  </dialog>
   <div class="dock" id="dock" hidden>
     <div class="wrap">
       <div><b id="d-total">$0</b><span id="d-items"></span></div>
@@ -256,6 +295,9 @@ const PAGO_EN_LINEA = true;     // tarjeta: cobro inmediato con Mercado Pago (fu
 const HORA_CORTE = 18;           // después de las 6 pm (hora de CDMX) ya no se ofrece el mismo día
 const PRIMERA_ENTREGA = "";     // "AAAA-MM-DD": primer dia con producto disponible; vacio = desde hoy
 const ENVIO = 99;               // envio cuando no hay combo
+/* Envío gratis (decidido 8-dic-2026): desde $700 en productos, envío gratis en zona incluida y extendida, con o sin combo.
+   Zona lejana (+$100): $50 desde $700 y gratis desde $1,000. "Otra zona" se sigue cotizando. */
+const ENVIO_GRATIS = 700, LEJANA_GRATIS = 1000, LEJANA_REDUCIDA = 50;
 const CAJA = 41.98;             // caja + sticker + 2 geles + forro
 const LALAMOVE = 75;            // promedio por entrega
 const MIN_KG = 50, MIN_ASA = 80;
@@ -313,12 +355,11 @@ const FAQ = [
   ["¿Son quesos 100% de leche?","Sí. Pampas es queso menonita 100% leche. El asadero La Vaquita está hecho con leche de vaca entera pasteurizada, sal, enzimas y natamicina, según su etiqueta."],
   ["¿Cómo llega fresco?","Viaja refrigerado desde Cuauhtémoc, se guarda en refrigeración y te lo entregamos en una caja con forro térmico y geles fríos. Al recibirlo, guárdalo en el refrigerador."],
   ["¿Qué días entregan y cuánto tarda?","Entregamos de martes a viernes. Si pides antes de las 6 pm, tu pedido llega en menos de 2 horas a partir de que confirmamos tu pago o de la hora que programes. Si pides después de las 6 pm, te lo entregamos el siguiente día de entrega, a la hora que elijas. Te avisamos cuando sale tu pedido."],
-  ["¿A qué zonas entregan?","A toda la Ciudad de México. En los combos, el envío va incluido en Benito Juárez, Coyoacán, Cuauhtémoc, Gustavo A. Madero (excepto Cuautepec), Iztacalco, Iztapalapa, Miguel Hidalgo, Tláhuac (excepto Mixquic y pueblos del oriente), Tlalpan (excepto Ajusco y pueblos del sur) y Venustiano Carranza. En Álvaro Obregón, Azcapotzalco, Cuajimalpa (Santa Fe y centro), La Magdalena Contreras, Milpa Alta, Xochimilco, Mixquic y el sur de Tlalpan se suman $50 de envío. En Cuautepec y en San Lorenzo Acopilco y los pueblos altos de Cuajimalpa se suman $100. Al elegir tu alcaldía, el cargo se suma solo a tu total. ¿Estás en el Estado de México u otra zona? Escríbenos por WhatsApp y te cotizamos el envío."],
+  ["¿A qué zonas entregan?","A toda la Ciudad de México. En los combos, el envío va incluido en Benito Juárez, Coyoacán, Cuauhtémoc, Gustavo A. Madero (excepto Cuautepec), Iztacalco, Iztapalapa, Miguel Hidalgo, Tláhuac (excepto Mixquic y pueblos del oriente), Tlalpan (excepto Ajusco y pueblos del sur) y Venustiano Carranza. En Álvaro Obregón, Azcapotzalco, Cuajimalpa (Santa Fe y centro), La Magdalena Contreras, Milpa Alta, Xochimilco, Mixquic y el sur de Tlalpan se suman $50 de envío. En Cuautepec y en San Lorenzo Acopilco y los pueblos altos de Cuajimalpa se suman $100. Al elegir tu alcaldía, el cargo se suma solo a tu total. Con compras desde $700 el envío es gratis (en Cuautepec y San Lorenzo Acopilco, $50 desde $700 y gratis desde $1,000). ¿Estás en el Estado de México u otra zona? Escríbenos por WhatsApp y te cotizamos el envío."],
   ["¿Cómo pago?","Tienes dos opciones. Con Mercado Pago, aquí mismo en la página: al tocar “Pagar” pasas a la pantalla segura de Mercado Pago, pagas con tarjeta de débito o crédito, transferencia SPEI o en efectivo en OXXO, y regresas a la página. O por transferencia directa a nuestra cuenta: al enviar tu pedido por WhatsApp te mostramos los datos; haz tu transferencia cuando te confirmemos el pedido y mándanos el comprobante."],
   ["¿Necesito cuenta de Mercado Pago para pagar?","No. Pagas como invitado: en la pantalla de Mercado Pago solo escribes tu correo y los datos de tu tarjeta (o eliges SPEI u OXXO). Mi Terruño no ve ni guarda los datos de tu tarjeta."],
-  ["¿Quién está detrás de Mi Terruño?","Mi Terruño es un negocio de Jesús Hernández González, con domicilio en Calle Ciudad Juárez 15, Col. Francisco Villa, Iztapalapa, CDMX. Si pagas por transferencia, la cuenta está a su nombre. Si no podemos entregar tu pedido, te devolvemos el 100% de lo que pagaste; consulta la política de reembolsos al pie de la página."],
-  ["¿El envío tiene costo?","En los combos el envío va incluido en la mayor parte de la Ciudad de México; en algunas zonas se suman $50 o $100 (revisa la pregunta de zonas). Si pides solo productos sueltos, sin combo, el envío cuesta $99 más el cargo de tu zona, si aplica."],
-  ["¿Cada cuándo traen el producto de Chihuahua?","Traemos el producto desde Chihuahua cada semana según los pedidos apartados. Si apartas con tiempo, aseguras tu caja en el siguiente viaje."],
+  ["¿El envío tiene costo?","En los combos el envío va incluido en la mayor parte de la Ciudad de México; en algunas zonas se suman $50 o $100 (revisa la pregunta de zonas). Si pides solo productos sueltos, sin combo, el envío cuesta $99 más el cargo de tu zona, si aplica. Con compras desde $700 en productos el envío es gratis, con o sin combo (en Cuautepec y San Lorenzo Acopilco, $50 desde $700 y gratis desde $1,000)."],
+  ["¿Cada cuándo traen el producto de Chihuahua?","Traemos producto desde Chihuahua cada semana, según los pedidos apartados; si apartas con tiempo, aseguras tu caja en el siguiente viaje. Nuestra meta es que siempre haya producto disponible y poder entregarte cualquier día de la semana; vamos hacia allá conforme crecemos."],
   ["¿Cómo conservo el queso, el asadero y las tortillas?","Todo llega empacado al vacío: el queso, el asadero y también las tortillas. Guárdalos en el refrigerador y, ya abiertos, bien tapados. Las tortillas llegan refrigeradas, no congeladas; si no las vas a usar pronto, puedes congelarlas."],
   ["¿Necesito crear una cuenta?","No. Pides como invitado y, si marcas “Recordar mis datos”, la página los guarda en tu dispositivo para el siguiente pedido."],
   ["¿Cómo dejo la app en mi pantalla de inicio?","En iPhone, ábrela en Safari, toca Compartir y luego “Agregar a inicio”. En Android, ábrela en Chrome, toca el menú de tres puntos y luego “Agregar a la pantalla principal”."]
@@ -350,7 +391,14 @@ function calcular(items, zona){
   r.zona = zona || null;                                         // sin zona elegida todavía
   r.cotizar = !!(zona && zona.cargo === null);                   // fuera de lista: envío por cotizar
   r.cargoZona = (zona && zona.cargo) || 0;
-  r.envio = r.piezas ? ((r.combos === 0 ? ENVIO : 0) + r.cargoZona) : 0;
+  r.envioBase = r.piezas ? ((r.combos === 0 ? ENVIO : 0) + r.cargoZona) : 0;   // envío sin promoción
+  r.envio = r.envioBase;
+  if(r.envioBase && !r.cotizar && r.sub >= ENVIO_GRATIS)
+    r.envio = r.cargoZona > 50 ? (r.sub >= LEJANA_GRATIS ? 0 : LEJANA_REDUCIDA) : 0;
+  r.promo = r.envio < r.envioBase;                                 // se aplicó envío gratis o reducido
+  /* Cuánto falta para que el envío sea gratis (null si ya no hay nada que quitar) */
+  r.meta = !r.envio || r.cotizar ? null : r.cargoZona > 50 ? LEJANA_GRATIS : ENVIO_GRATIS;
+  r.falta = r.meta ? r.meta - r.sub : 0;
   r.total = r.sub + r.envio;
   r.util = r.piezas ? r.total - r.costo - Math.max(1, r.combos)*CAJA - LALAMOVE : 0;
   return r;
@@ -452,10 +500,18 @@ const pagoMP = () => /mercado/i.test($("c-pago").value);
 const pagoTransf = () => $("c-pago").value === OP_TRANSF;
 /* Celulares: solo números; si pegan +52 o 521, se quedan los 10 dígitos */
 function limpiarCel(el){
-  let d = digitos(el.value);
-  if(d.length === 12 && d.startsWith("52")) d = d.slice(2);
-  else if(d.length === 13 && d.startsWith("521")) d = d.slice(3);
+  let d = digitos(el.value), quito = false;
+  /* deja escribir la lada completa (52 o 521) para poder quitarla; si no empieza con 52, máximo 10 dígitos */
+  d = d.slice(0, d.startsWith("521") ? 13 : d.startsWith("52") ? 12 : 10);
+  if(d.length === 13 && d.startsWith("521")){ d = d.slice(3); quito = true; }
+  else if(d.length === 12 && d.startsWith("52")){ d = d.slice(2); quito = true; }
   if(d !== el.value) el.value = d;
+  let a = el.parentElement.querySelector(".lada");
+  if(quito){
+    if(!a){ a = document.createElement("small"); a.className = "lada"; a.setAttribute("role", "status"); el.after(a); }
+    a.textContent = "Escribe tu celular sin lada internacional (+52). Ya la quitamos por ti.";
+    clearTimeout(a.t); a.t = setTimeout(() => a.remove(), 6000);
+  }
 }
 ["c-tel","c-telrecibe","s-cel"].forEach(id => { limpiarCel($(id)); $(id).addEventListener("input", () => limpiarCel($(id))); });
 /* Número de pedido (MT-AAAAMMDD-XXXXXX) para los pedidos por WhatsApp o correo; con Mercado Pago lo genera el servidor */
@@ -477,6 +533,7 @@ function mensaje(ref){
   if(ref) l.push("Número de pedido: " + ref);
   PRODUCTOS.forEach(p => { if(carrito[p.id]) l.push(p.nombre + ": " + carrito[p.id]); });
   if(c.cotizar) l.push("Envío: por cotizar (otra zona)" + (c.envio ? ", más " + pesos(c.envio) + " de envío sin combo" : ""));
+  else if(c.promo) l.push(c.envio ? "Envío: " + pesos(c.envio) + " (zona lejana, compra de " + pesos(ENVIO_GRATIS) + " o más)" : "Envío: gratis (compra de " + pesos(ENVIO_GRATIS) + " o más)");
   else if(c.envio) l.push("Envío: " + pesos(c.envio) + (!c.cargoZona ? "" : c.combos ? " (cargo de zona)" : " (incluye " + pesos(c.cargoZona) + " de zona)"));
   l.push("Total: " + totalTexto(c) + " MXN", "Nombre: " + v("c-nombre"), "Teléfono: " + v("c-tel"), "Entrega: " + DIAS[d.getDay()] + " " + dmy(d));
   if(v("c-hora")) l.push("Hora: " + v("c-hora"));
@@ -495,7 +552,13 @@ function mensaje(ref){
 function textoEnvio(c){
   if(c.cotizar) return c.envio ? pesos(c.envio) + " + por cotizar" : "Por cotizar";
   if(!c.zona) return c.combos ? "Según tu alcaldía" : "Desde " + pesos(c.envio);
-  return c.envio ? pesos(c.envio) : "Incluido";
+  return c.envio ? pesos(c.envio) : c.promo ? "Gratis" : "Incluido";
+}
+function textoGratis(c){
+  if(!c.piezas || c.cotizar) return "";
+  if(c.falta > 0) return "Te faltan " + pesos(c.falta) + " para que tu envío sea gratis";
+  if(c.promo && !c.envio) return "¡Tu envío es gratis!";
+  return "";
 }
 function pintarCliente(){
   const c = calc();
@@ -503,14 +566,19 @@ function pintarCliente(){
   const filas = PRODUCTOS.filter(p => carrito[p.id]).map(p =>
     `<div class="line"><span>${carrito[p.id]} × ${esc(p.nombre)}</span><span>${pesos(carrito[p.id]*p.precio)}</span></div>`);
   if(c.piezas) filas.push(`<div class="line"><span>Envío${c.zona && c.cargoZona ? " (" + esc(c.zona.n) + ")" : ""}</span><span>${textoEnvio(c)}</span></div>`);
+  const g = textoGratis(c);
+  if(g) filas.push(`<p class="gratis"><span>${esc(g)}</span>${c.falta > 0 ? `<span class="meter"><i style="width:${Math.min(100, Math.round(c.sub / c.meta * 100))}%"></i></span>` : ""}</p>`);
   $("resumen").innerHTML = filas.join("") || `<p class="small">Elige al menos un combo o un producto.</p>`;
   $("total").textContent = totalTexto(c);
   $("d-total").textContent = pesos(c.total);
-  $("d-items").textContent = !c.piezas ? "" : c.cotizar ? "+ envío por cotizar" : !c.zona ? (c.combos ? "Envío según tu alcaldía" : "Incluye envío $99 + zona") : c.envio ? "Incluye envío " + pesos(c.envio) : "Envío incluido";
+  $("d-items").textContent = !c.piezas ? "" : c.cotizar ? "+ envío por cotizar" : g ? (c.falta > 0 ? "Te faltan " + pesos(c.falta) + " para envío gratis" : g) : !c.zona ? (c.combos ? "Envío según tu alcaldía" : "Incluye envío $99 + zona") : c.envio ? "Incluye envío " + pesos(c.envio) : "Envío incluido";
   const n = $("zona-nota");
   n.hidden = !c.zona || (!c.cotizar && !c.cargoZona);
   n.textContent = c.cotizar ? "Tu zona está fuera de nuestra lista: te escribimos con el costo del envío antes de que pagues."
-    : c.cargoZona ? "En tu zona se suman " + pesos(c.cargoZona) + " de envío." : "";
+    : c.cargoZona ? (c.promo ? (c.envio ? "Por tu compra de " + pesos(ENVIO_GRATIS) + " o más, el cargo de tu zona baja a " + pesos(c.envio) + "."
+                                         : "Por tu compra de " + pesos(ENVIO_GRATIS) + " o más, tu envío es gratis.")
+                     : "En tu zona se suman " + pesos(c.cargoZona) + " de envío" + (c.cargoZona > 50 ? " ($50 desde " + pesos(ENVIO_GRATIS) + " y gratis desde " + pesos(LEJANA_GRATIS) + ")." : "; gratis con compras desde " + pesos(ENVIO_GRATIS) + "."))
+    : "";
   $("dock").hidden = !c.piezas;
   const linea = enLinea(c);
   ["enviar","copiar","nota-wa","sin-wa"].forEach(id => $(id).hidden = linea);
@@ -550,9 +618,23 @@ function validarCliente(){
   if(!$("c-pago").value) falta("cómo vas a pagar", "c-pago");
   ["c-nombre","c-tel","c-calle","c-col","c-colsel","c-cp","c-alc","c-telrecibe","c-pago"].forEach(id => $(id).setAttribute("aria-invalid", String(malos.includes(id))));
   $("c-error").hidden = !f.length; $("c-error").textContent = f.length ? "Falta: " + f.join(", ") + "." : "";
-  if(malos.length && validando) $(malos[0]).focus();
+  if(f.length && validando) mostrarFalta(f, malos[0]);
   return !f.length;
 }
+/* Ventana "Te falta llenar": al cerrarla, el cursor va al primer dato que falta */
+let primeroFalta = null;
+function mostrarFalta(lista, id){
+  primeroFalta = id || null;
+  $("falta-lista").innerHTML = lista.map(t => `<li>${esc(t.replace(/^tu /, "").replace(/^./, x => x.toUpperCase()))}</li>`).join("");
+  const dlg = $("falta");
+  if(typeof dlg.showModal === "function"){ if(!dlg.open) dlg.showModal(); }
+  else if(id) $(id).focus();
+}
+$("falta-ok").addEventListener("click", () => $("falta").close());
+$("falta").addEventListener("close", () => {
+  if(primeroFalta){ const el = $(primeroFalta); el.scrollIntoView({block:"center"}); el.focus({preventScroll:true}); }
+  else $("combos").scrollIntoView({behavior:"smooth"});
+});
 /* ---------- Código postal → colonias y alcaldía (función /api/cp, catálogo de SEPOMEX de la CDMX) ---------- */
 const OTRA_COL = "__otra__", cacheCP = new Map();
 let cpConsultado = "", primeraConsulta = true;
@@ -762,6 +844,45 @@ $("s-enviar").addEventListener("click", async () => {
     err.hidden = false; err.textContent = "No se pudo enviar. Intenta de nuevo o escríbenos a hola@miterruno.mx.";
   }
   $("s-enviar").disabled = false; $("s-enviar").textContent = "Enviar sugerencia";
+});
+
+/* ---------- Contador de caracteres en los campos largos ---------- */
+document.querySelectorAll("[data-contador]").forEach(el => {
+  const n = document.createElement("small"); n.className = "cuenta"; n.setAttribute("aria-live", "polite");
+  el.after(n);
+  const pinta = () => n.textContent = el.value.length + "/" + el.maxLength;
+  el.addEventListener("input", pinta); pinta();
+});
+
+/* ---------- Dudas, comentarios y sugerencias: formulario de Netlify "contacto" ---------- */
+$("ir-contacto").addEventListener("click", e => {
+  e.preventDefault(); $("contacto").open = true;
+  $("contacto").scrollIntoView({behavior:"smooth"}); setTimeout(() => $("m-texto").focus({preventScroll:true}), 400);
+});
+$("m-enviar").addEventListener("click", async () => {
+  const err = $("m-error"), ok = $("m-ok"), texto = v("m-texto");
+  ok.hidden = true;
+  if(texto.length < 3){ err.hidden = false; err.textContent = "Escribe tu mensaje."; $("m-texto").focus(); return; }
+  err.hidden = true;
+  const tipo = $("m-tipo").value;
+  const corto = texto.replace(/\s+/g, " ").slice(0, 40) + (texto.length > 40 ? "…" : "");
+  const subject = ["Mensaje Mi Terruño", tipo, corto, v("m-nombre")].filter(Boolean).join(" – ");
+  const datos = {"form-name":"contacto", "bot-field":"", subject, tipo, mensaje: texto, nombre: v("m-nombre"), contacto: v("m-contacto")};
+  const listo = () => {
+    ok.hidden = false;
+    ok.textContent = "¡Gracias! Recibimos tu mensaje." + (v("m-contacto") ? " Te respondemos pronto." : " Si quieres respuesta, déjanos tu celular o correo.");
+    $("m-texto").value = ""; $("m-texto").dispatchEvent(new Event("input"));
+  };
+  if(!/(^|\.)miterruno\.mx$|netlify\.app$/.test(location.hostname)){ listo(); ok.textContent = "Vista previa (no se envió): " + ok.textContent; return; }
+  $("m-enviar").disabled = true; $("m-enviar").textContent = "Enviando…";
+  try {
+    const r = await fetch("/", {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body: new URLSearchParams(datos).toString()});
+    if(!r.ok) throw new Error(r.status);
+    listo();
+  } catch {
+    err.hidden = false; err.textContent = "No se pudo enviar. Intenta de nuevo o escríbenos por WhatsApp.";
+  }
+  $("m-enviar").disabled = false; $("m-enviar").textContent = "Enviar mensaje";
 });
 
 }
