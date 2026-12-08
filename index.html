@@ -74,6 +74,21 @@ label small{font-weight:400;color:var(--soft)}
 .campo{display:flex;flex-direction:column;gap:8px}
 input,select,textarea{font:16px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;width:100%}
 textarea{min-height:64px;resize:vertical}
+/* Menús desplegables con los colores de Mi Terruño (8-dic-2026): con el menú nativo, la opción bajo el cursor
+   quedaba con letra blanca sobre crema. Donde el navegador lo permite (Chrome/Edge recientes) el menú se dibuja
+   con estilos propios: opción bajo el cursor en verde bosque con letra crema; la elegida en olivo. */
+select option{background:var(--card);color:var(--ink)}
+select option:checked{background:var(--olive) linear-gradient(var(--olive),var(--olive));color:#fff}
+@supports (appearance: base-select){
+  select,::picker(select){appearance:base-select}
+  select{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  ::picker(select){background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:4px 0;box-shadow:0 8px 24px rgba(43,29,20,.18);width:anchor-size(width);max-width:calc(100vw - 24px)}
+  select option{padding:10px 12px;font:16px var(--body);white-space:normal}
+  select option::checkmark{display:none}
+  select option:hover,select option:focus-visible{background:var(--forest);color:var(--on);outline:0}
+  select option:checked{background:var(--olive);color:#fff}
+  select option:disabled{color:var(--soft)}
+}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 @media(max-width:420px){.row2{grid-template-columns:minmax(0,1fr)}}
@@ -158,9 +173,8 @@ dialog.falta .btn{width:100%}
       <div class="brand"><img src="logo.png" alt=""><span>Mi Terruño</span><div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
     </div>
     <div class="hero" id="hero">
-      <div class="flag">Primeros pedidos</div>
       <h1>El sabor que extrañas, en tu puerta</h1>
-      <p>Del Campo Menonita de Cuauhtémoc, Chihuahua, a tu puerta en CDMX.</p>
+      <p>De Chihuahua a CDMX.</p>
     </div>
   </div>
 </header>
@@ -236,7 +250,7 @@ dialog.falta .btn{width:100%}
     </form>
 
     <section class="panel" aria-labelledby="t-sug">
-      <h2 id="t-sug">¿Qué otro producto te gustaría en la puerta de tu casa?</h2>
+      <h2 id="t-sug">¿Qué otro producto extrañas?</h2>
       <p class="small">Cuéntanos qué extrañas de tu tierra. Con tus ideas elegimos los siguientes productos.</p>
       <label for="s-texto">Tu sugerencia<textarea id="s-texto" maxlength="300" data-contador placeholder="Ej. nuez, carne seca, machaca, dulces…"></textarea></label>
       <div class="row2">
@@ -263,7 +277,7 @@ dialog.falta .btn{width:100%}
           <label for="m-texto">Tu mensaje<textarea id="m-texto" maxlength="500" data-contador></textarea></label>
           <div class="row2">
             <label for="m-nombre">Nombre <small>Opcional</small><input id="m-nombre" autocomplete="name" maxlength="60"></label>
-            <label for="m-contacto">Celular o correo <small>Opcional, para responderte</small><input id="m-contacto" maxlength="100"></label>
+            <label for="m-contacto">Celular o correo <small id="m-nota">Para responder tu duda</small><input id="m-contacto" maxlength="100" autocomplete="email"></label>
           </div>
           <p class="err" id="m-error" hidden></p>
           <button type="button" class="btn" id="m-enviar">Enviar mensaje</button>
@@ -872,18 +886,37 @@ $("ir-contacto").addEventListener("click", e => {
   e.preventDefault(); $("contacto").open = true;
   $("contacto").scrollIntoView({behavior:"smooth"}); setTimeout(() => $("m-texto").focus({preventScroll:true}), 400);
 });
+/* La nota del campo de contacto cambia según el tipo: en dudas es obligatorio */
+const notaContacto = () => { $("m-nota").textContent = $("m-tipo").value === "Duda" ? "Para responder tu duda" : "Opcional, si quieres respuesta"; };
+$("m-tipo").addEventListener("change", notaContacto); notaContacto();
+/* Si escriben un celular en "Celular o correo": solo números, máximo 10 dígitos y se quita la lada +52 con aviso (igual que los demás celulares).
+   Si escriben letras o @, se toma como correo y no se toca. */
+$("m-contacto").addEventListener("input", () => {
+  const el = $("m-contacto");
+  if(/^[\d\s()+-]*$/.test(el.value) && digitos(el.value)) limpiarCel(el);
+  else el.parentElement.querySelector(".lada")?.remove();   // es correo: sin aviso de lada
+});
 $("m-enviar").addEventListener("click", async () => {
   const err = $("m-error"), ok = $("m-ok"), texto = v("m-texto");
   ok.hidden = true;
   if(texto.length < 3){ err.hidden = false; err.textContent = "Escribe tu mensaje."; $("m-texto").focus(); return; }
-  err.hidden = true;
   const tipo = $("m-tipo").value;
+  /* celular (10 dígitos; si escriben +52 o 521 se quita) o correo; obligatorio solo en dudas */
+  let contacto = v("m-contacto");
+  const dig = digitos(contacto), esCel = /^[\d\s()+-]+$/.test(contacto);
+  if(esCel) contacto = dig.length === 13 && dig.startsWith("521") ? dig.slice(3) : dig.length === 12 && dig.startsWith("52") ? dig.slice(2) : dig;
+  const valido = !contacto || (esCel ? contacto.length === 10 : /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contacto));
+  const malo = msg => { err.hidden = false; err.textContent = msg; $("m-contacto").setAttribute("aria-invalid", "true"); $("m-contacto").focus(); };
+  if(tipo === "Duda" && !contacto) return malo("Déjanos tu celular o tu correo para poder responder tu duda.");
+  if(!valido) return malo("Revisa tu celular (10 dígitos) o tu correo.");
+  $("m-contacto").setAttribute("aria-invalid", "false"); $("m-contacto").value = contacto;
+  err.hidden = true;
   const corto = texto.replace(/\s+/g, " ").slice(0, 40) + (texto.length > 40 ? "…" : "");
   const subject = ["Mensaje Mi Terruño", tipo, corto, v("m-nombre")].filter(Boolean).join(" – ");
-  const datos = {"form-name":"contacto", "bot-field":"", subject, tipo, mensaje: texto, nombre: v("m-nombre"), contacto: v("m-contacto")};
+  const datos = {"form-name":"contacto", "bot-field":"", subject, tipo, mensaje: texto, nombre: v("m-nombre"), contacto};
   const listo = () => {
     ok.hidden = false;
-    ok.textContent = "¡Gracias! Recibimos tu mensaje." + (v("m-contacto") ? " Te respondemos pronto." : " Si quieres respuesta, déjanos tu celular o correo.");
+    ok.textContent = "¡Gracias! Recibimos tu mensaje." + (contacto ? " Te respondemos pronto." : "");
     $("m-texto").value = ""; $("m-texto").dispatchEvent(new Event("input"));
   };
   if(!/(^|\.)miterruno\.mx$|netlify\.app$/.test(location.hostname)){ listo(); ok.textContent = "Vista previa (no se envió): " + ok.textContent; return; }
