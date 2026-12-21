@@ -1,5 +1,6 @@
 # Página estática en la raíz + funciones de Netlify para el pago con Mercado Pago.
 [build]
+  command = "npm run build" # genera la lista de precios en PDF
   publish = "."
   functions = "netlify/functions"
 
