@@ -189,6 +189,7 @@ dialog.falta .btn{width:100%}
       <h3 id="t-extras">Agrega a tu caja</h3>
       <p class="small">Van en la misma caja de tu combo, sin envío extra. Sin combo, el envío cuesta $99 (más el cargo de tu zona, si aplica). Envío gratis en compras desde $699.</p>
       <div id="extras"></div>
+      <a class="btn alt" href="lista-de-precios-mi-terruno.pdf" download>Descargar lista de precios (PDF)</a>
     </section>
 
     <form class="panel" id="form-pedido" novalidate>
@@ -219,7 +220,7 @@ dialog.falta .btn{width:100%}
       <p class="aviso" id="cp-aviso" hidden></p>
       <label for="c-ref">Referencias para el repartidor <small>Entre calles, color de fachada, caseta. Opcional</small><textarea id="c-ref" maxlength="200" data-contador></textarea></label>
       <div class="row2">
-        <label for="c-recibe">¿Quién recibe? <small>Si no eres tú. Opcional</small><input id="c-recibe" maxlength="60"></label>
+        <label for="c-recibe">¿Quién recibe? <small>Si no eres tú. Opcional</small><input id="c-recibe" maxlength="40" data-contador></label>
         <label for="c-telrecibe">Celular de quien recibe <small>Opcional, 10 dígitos</small><input id="c-telrecibe" type="tel" inputmode="numeric" placeholder="Ej. 5512345678"></label>
       </div>
       <label for="c-pago">Forma de pago
@@ -254,7 +255,7 @@ dialog.falta .btn{width:100%}
       <p class="small">Cuéntanos qué extrañas de tu tierra. Con tus ideas elegimos los siguientes productos.</p>
       <label for="s-texto">Tu sugerencia<textarea id="s-texto" maxlength="300" data-contador placeholder="Ej. nuez, carne seca, machaca, dulces…"></textarea></label>
       <div class="row2">
-        <label for="s-nombre">Nombre <small>Opcional</small><input id="s-nombre" autocomplete="name" maxlength="60"></label>
+        <label for="s-nombre">Nombre <small>Opcional</small><input id="s-nombre" autocomplete="name" maxlength="40" data-contador></label>
         <label for="s-cel">Celular <small>Opcional, para avisarte cuando llegue</small><input id="s-cel" type="tel" inputmode="tel" autocomplete="tel"></label>
       </div>
       <p class="err" id="s-error" hidden></p>
@@ -285,7 +286,7 @@ dialog.falta .btn{width:100%}
         </div>
       </details>
     </section>
-    <p class="foot-note">Mi Terruño · miterruno.mx<br><a href="#contacto" id="ir-contacto">¿Dudas, comentarios o sugerencias? Escríbenos</a><br><a href="terminos.html">Términos de venta</a> · <a href="reembolsos.html">Cancelaciones y reembolsos</a> · <a href="privacidad.html">Aviso de privacidad</a></p>
+    <p class="foot-note">Mi Terruño · miterruno.mx<br><a href="terminos.html">Términos de venta</a> · <a href="reembolsos.html">Cancelaciones y reembolsos</a> · <a href="privacidad.html">Aviso de privacidad</a></p>
   </div>
   <dialog class="falta" id="falta" aria-labelledby="falta-t">
     <h2 id="falta-t">Te falta llenar:</h2>
@@ -873,7 +874,7 @@ $("s-enviar").addEventListener("click", async () => {
   $("s-enviar").disabled = false; $("s-enviar").textContent = "Enviar sugerencia";
 });
 
-/* ---------- Contador de caracteres en los campos largos ---------- */
+/* ---------- Contador de caracteres en los campos con data-contador ---------- */
 document.querySelectorAll("[data-contador]").forEach(el => {
   const n = document.createElement("small"); n.className = "cuenta"; n.setAttribute("aria-live", "polite");
   el.after(n);
@@ -882,10 +883,6 @@ document.querySelectorAll("[data-contador]").forEach(el => {
 });
 
 /* ---------- Dudas, comentarios y sugerencias: formulario de Netlify "contacto" ---------- */
-$("ir-contacto").addEventListener("click", e => {
-  e.preventDefault(); $("contacto").open = true;
-  $("contacto").scrollIntoView({behavior:"smooth"}); setTimeout(() => $("m-texto").focus({preventScroll:true}), 400);
-});
 /* La nota del campo de contacto cambia según el tipo: en dudas es obligatorio */
 const notaContacto = () => { $("m-nota").textContent = $("m-tipo").value === "Duda" ? "Para responder tu duda" : "Opcional, si quieres respuesta"; };
 $("m-tipo").addEventListener("change", notaContacto); notaContacto();
